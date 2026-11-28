@@ -2,7 +2,8 @@
 
 import sys
 
-from rdflib import Graph, Literal
+from rdflib import Literal
+from rdflib.graph import Graph
 from rdflib.namespace import OWL
 
 RDFXML = "xml"

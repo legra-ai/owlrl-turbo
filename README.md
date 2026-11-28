@@ -151,6 +151,41 @@ Inference commits only after successful native execution. Errors leave the sourc
 unchanged. RDFLib inplace commits occur after native success, using RDFLib's normal
 mutation API; external RDFLib stores do not acquire a new transaction guarantee.
 
+## Drop-in for `import owlrl`
+
+Installing owlrl-turbo makes existing owlrl code run natively without edits,
+even when the real `owlrl` distribution is installed too:
+
+```python
+import owlrl
+from rdflib import Graph
+
+graph = Graph().parse("ontology.ttl")
+owlrl.DeductiveClosure(owlrl.OWLRL_Semantics).expand(graph)
+assert owlrl.__turbo__  # True only when owlrl-turbo serves the import
+```
+
+A start-up hook in the wheel (`owlrl_turbo_alias.pth`, standard library only,
+under 1 ms per interpreter start) points `import owlrl` and its submodules at
+`owlrl_turbo.compat`, which mirrors owlrl 7.6.2's natively implemented names:
+`DeductiveClosure`, the three semantics classes (also at `owlrl.RDFSClosure`,
+`owlrl.OWLRL` and `owlrl.CombinedClosure`), `return_closure_class`,
+`interpret_owl_imports` and the format constants. `owlrl.__version__` is the
+mirrored `7.6.2`; `owlrl.__turbo_version__` is owlrl-turbo's. Other owlrl
+modules raise `owlrl_turbo_alias.TurboAliasError`, and `OWLRL_Extension`,
+`OWLRL_Extension_Trimming` and `convert_graph` raise an `AttributeError`
+naming the switch, never a mixture of the two packages. owlrl ships no
+commands, so there are none to mirror. Turn the alias off with:
+
+```sh
+OWLRL_TURBO_ALIAS=0 python app.py   # this package only
+TURBO_ALIAS=0 python app.py         # every turbo package's alias
+```
+
+`0`, `false`, `no` and `off` turn an alias off. `import owlrl_turbo` keeps
+working unchanged. See
+[ADR 0014](https://github.com/legra-ai/owlrl-turbo/blob/main/docs/adr/0014-owlrl-import-alias.md).
+
 This is **not a complete drop-in owlrl replacement**. A limited DeductiveClosure
 class interface supports native axiomatic and datatype-axiom options. Custom Python rule
 hooks and OWL-RL extensions

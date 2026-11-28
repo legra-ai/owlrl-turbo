@@ -14,6 +14,13 @@ on:
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: false
+# Differential gates compare with the real owlrl and rdflib: turn off every turbo
+# import alias (ADR 0014). Alias tests turn them on explicitly.
+env:
+  RDFLIB_TURBO_ALIAS: '0'
+  OWLRL_TURBO_ALIAS: '0'
+  PYSHACL_TURBO_ALIAS: '0'
+
 permissions:
   contents: read
 defaults:

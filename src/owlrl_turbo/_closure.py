@@ -2,8 +2,9 @@
 
 import json
 
-from rdflib import Dataset as RDFLibDataset
-from rdflib import Graph, URIRef
+from rdflib import URIRef
+from rdflib.graph import Dataset as RDFLibDataset
+from rdflib.graph import Graph
 from rdflib_turbo import Dataset, StoreDataset
 from rdflib_turbo import Graph as NativeGraph
 from rdflib_turbo._native import NativeStore

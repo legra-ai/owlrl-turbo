@@ -51,6 +51,7 @@ with tempfile.TemporaryDirectory() as runtime_directory:
                     "-q",
                     "--import-mode=importlib",
                     "--cov=owlrl_turbo",
+                    "--cov=owlrl_turbo_alias",
                     "--cov-branch",
                     "--cov-fail-under=100",
                 ],
