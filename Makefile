@@ -1,5 +1,11 @@
 PYTHON ?= 3.13
 
+# Differential targets compare with the real owlrl and rdflib: turn the turbo import
+# aliases off (ADR 0014). Alias tests turn them on explicitly.
+export RDFLIB_TURBO_ALIAS := 0
+export OWLRL_TURBO_ALIAS := 0
+export PYSHACL_TURBO_ALIAS := 0
+
 .PHONY: dev check test build
 
 dev:
@@ -10,7 +16,7 @@ check: test
 	uv run --locked --extra test ruff format --check src tests scripts
 
 test:
-	uv run --locked --extra test pytest tests -q --cov=owlrl_turbo --cov-branch --cov-fail-under=100
+	uv run --locked --extra test pytest tests -q --cov=owlrl_turbo --cov=owlrl_turbo_alias --cov-branch --cov-fail-under=100
 
 build:
 	uv build

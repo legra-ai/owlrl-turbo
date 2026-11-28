@@ -3,8 +3,9 @@
 from importlib.metadata import version
 from typing import overload
 
-from rdflib import BNode, Graph
-from rdflib import Dataset as RDFLibDataset
+from rdflib import BNode
+from rdflib.graph import Dataset as RDFLibDataset
+from rdflib.graph import Graph
 from rdflib_turbo import Dataset, StoreDataset
 from rdflib_turbo import Graph as NativeGraph
 

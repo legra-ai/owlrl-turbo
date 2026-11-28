@@ -33,6 +33,11 @@ test = [
 [tool.hatch.build.targets.wheel]
 packages = ["src/owlrl_turbo"]
 
+[tool.hatch.build.targets.wheel.force-include]
+# The start-up import alias (ADR 0014): a stdlib-only hook module and the .pth that installs it.
+"src/owlrl_turbo_alias.py" = "owlrl_turbo_alias.py"
+"src/owlrl_turbo_alias.pth" = "owlrl_turbo_alias.pth"
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 
@@ -43,7 +48,7 @@ line-length = 100
 select = ["E4", "E7", "E9", "F", "I", "RUF"]
 
 [tool.coverage.run]
-source = ["owlrl_turbo"]
+source = ["owlrl_turbo", "owlrl_turbo_alias"]
 branch = true
 
 [tool.coverage.report]

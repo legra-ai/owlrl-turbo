@@ -1,0 +1,1 @@
+import owlrl_turbo_alias; owlrl_turbo_alias.install()
