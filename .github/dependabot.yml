@@ -3,7 +3,9 @@ updates:
   - package-ecosystem: uv
     directory: /
     schedule:
-      interval: daily
+      interval: cron
+      cronjob: "37 9 * * *"
+      timezone: Etc/UTC
     groups:
       compatible:
         update-types: [minor, patch]
@@ -17,7 +19,9 @@ updates:
   - package-ecosystem: github-actions
     directory: /
     schedule:
-      interval: daily
+      interval: cron
+      cronjob: "37 9 * * *"
+      timezone: Etc/UTC
     groups:
       compatible:
         update-types: [minor, patch]
