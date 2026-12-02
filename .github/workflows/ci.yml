@@ -4,11 +4,6 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
-    inputs:
-      publish:
-        description: Publish the tested alpha to PyPI
-        type: boolean
-        default: false
   schedule:
     - cron: '31 4 * * *'
 concurrency:
@@ -23,16 +18,72 @@ env:
 
 permissions:
   contents: read
+  actions: read
 defaults:
   run:
     shell: bash {0}
 jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      version: ${{ steps.release.outputs.version }}
+      approval-required: ${{ steps.release.outputs.approval-required }}
+      bump-level: ${{ steps.release.outputs.bump-level }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: legra-ai/github-actions/.github/actions/prepare-cargo-release@3aed29f99e7a6a15dc066ab07ee293b64c65237e
+        id: release
+        with:
+          release-bump: patch
+          breaking-change-bump: minor
+          manifest-kind: uv
+          tag-format: pep440
+          token: ${{ github.token }}
+          plan-only: 'true'
+      - name: Show release proposal
+        env:
+          PROPOSED_VERSION: ${{ steps.release.outputs.version }}
+          BUMP_LEVEL: ${{ steps.release.outputs.bump-level }}
+          APPROVAL_REQUIRED: ${{ steps.release.outputs.approval-required }}
+          WORKFLOW_SOURCE: ${{ github.sha }}
+        run: |
+          python3 - <<'SUMMARY'
+          import os
+          level = os.environ['BUMP_LEVEL'] or 'none'
+          version = os.environ['PROPOSED_VERSION']
+          print(f"Proposed version: {version} ({level})")
+          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as summary:
+              summary.write(f"Proposed version: {version} ({level})\n\n")
+              if os.environ['APPROVAL_REQUIRED'] == 'true':
+                  summary.write(f"This {level} release requires your explicit review in the "
+                                "release-approval environment for source "
+                                f"{os.environ['WORKFLOW_SOURCE']}.\n")
+          SUMMARY
+
+  approve-release:
+    # Minor and major releases wait for the owner's review in the release-approval
+    # environment. Patch plans select no environment, so the job always runs and
+    # no descendant inherits a skipped ancestor.
+    name: Release approval (${{ needs.plan.outputs.bump-level || 'none' }} ${{ needs.plan.outputs.version }})
+    needs: plan
+    runs-on: ubuntu-latest
+    environment: ${{ needs.plan.outputs.approval-required == 'true' && 'release-approval' || '' }}
+    steps:
+      - name: Continue after any required environment review
+        run: python3 -c 'print("Preparation verifies the owner approval for minor and major releases.")'
+
   prepare:
     name: prepare
+    needs: [plan, approve-release]
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     outputs:
       version: ${{ steps.release.outputs.version }}
       revision: ${{ steps.release.outputs.revision }}
+      release: ${{ steps.release.outputs.release }}
     steps:
       - uses: astral-sh/setup-uv@v10.4.0
         with:
@@ -44,8 +95,22 @@ jobs:
         with:
           python-version: '3.13'
       - run: uv run --no-project python scripts/test_dependabot_policy.py
-      - id: release
-        run: uv run --no-project python scripts/prepare_release.py
+      - uses: actions/create-github-app-token@v3
+        id: writer
+        if: github.ref == 'refs/heads/main'
+        with:
+          app-id: ${{ secrets.RELEASE_WRITER_APP_ID }}
+          private-key: ${{ secrets.RELEASE_WRITER_APP_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: ${{ github.event.repository.name }}
+      - uses: legra-ai/github-actions/.github/actions/prepare-cargo-release@3aed29f99e7a6a15dc066ab07ee293b64c65237e
+        id: release
+        with:
+          release-bump: patch
+          breaking-change-bump: minor
+          manifest-kind: uv
+          tag-format: pep440
+          token: ${{ steps.writer.outputs.token || github.token }}
   build:
     needs: prepare
     runs-on: ubuntu-latest
@@ -186,7 +251,7 @@ jobs:
 
   publish:
     needs: [prepare, test]
-    if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && inputs.publish
+    if: github.ref == 'refs/heads/main' && needs.prepare.outputs.release == 'true'
     runs-on: ubuntu-latest
     environment:
       name: pypi
@@ -219,14 +284,22 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: '3.13'
-      - run: uv run --no-project python scripts/tag_release.py
-      - name: Create draft prerelease if absent
-        run: |
-          if gh release view "v$RELEASE_VERSION" >/dev/null 2>&1; then
-            printf 'Restoring existing release artifacts\n'
-          else
-            gh release create "v$RELEASE_VERSION" --verify-tag --title "v$RELEASE_VERSION" --notes-file docs/release-notes.md --draft --prerelease || exit 1
-          fi
+      - uses: legra-ai/github-actions/.github/actions/tag-tested-release@3aed29f99e7a6a15dc066ab07ee293b64c65237e
+        with:
+          version: ${{ needs.prepare.outputs.version }}
+          revision: ${{ needs.prepare.outputs.revision }}
+          manifest-kind: uv
+          tag-format: pep440
+      - uses: legra-ai/github-actions/.github/actions/generate-changelog@3aed29f99e7a6a15dc066ab07ee293b64c65237e
+        with:
+          revision: ${{ needs.prepare.outputs.revision }}
+      - uses: softprops/action-gh-release@v3
+        with:
+          tag_name: v${{ needs.prepare.outputs.version }}
+          target_commitish: ${{ needs.prepare.outputs.revision }}
+          body_path: CHANGELOG.md
+          prerelease: true
+          draft: true
       - uses: actions/download-artifact@v8
         with:
           pattern: release-*

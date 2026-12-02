@@ -25,11 +25,24 @@ def test_release_tag_checkout_uses_the_scoped_release_writer():
     checkout = next(step for step in steps if step.get("uses", "").startswith("actions/checkout@"))
     assert checkout["with"]["token"] == "${{ steps.writer.outputs.token }}"
     assert checkout["with"]["ref"] == "${{ needs.prepare.outputs.revision }}"
-    tag = next(
-        step
-        for step in steps
-        if "tag-tested-release@" in step.get("uses", "")
-        or "scripts/tag_release.py" in step.get("run", "")
-    )
+    tag = next(step for step in steps if "tag-tested-release@" in step.get("uses", ""))
     assert steps.index(writer) < steps.index(checkout) < steps.index(tag)
+    assert tag["with"]["manifest-kind"] == "uv"
+    assert tag["with"]["tag-format"] == "pep440"
     assert publish["env"]["GH_TOKEN"] == "${{ github.token }}"
+
+
+def test_releases_publish_automatically_as_patches():
+    workflow = yaml.safe_load((ROOT / ".github/workflows/ci.yml").read_text())
+    jobs = workflow["jobs"]
+    assert "inputs" not in (workflow[True]["workflow_dispatch"] or {})
+    assert jobs["publish"]["if"] == (
+        "github.ref == 'refs/heads/main' && needs.prepare.outputs.release == 'true'"
+    )
+    for name in ("plan", "prepare"):
+        release = next(s for s in jobs[name]["steps"] if s.get("id") == "release")
+        assert "prepare-cargo-release@" in release["uses"]
+        assert release["with"]["release-bump"] == "patch"
+        assert release["with"]["manifest-kind"] == "uv"
+        assert release["with"]["tag-format"] == "pep440"
+    assert jobs["prepare"]["needs"] == ["plan", "approve-release"]
