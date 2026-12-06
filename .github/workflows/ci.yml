@@ -290,7 +290,7 @@ jobs:
           revision: ${{ needs.prepare.outputs.revision }}
           manifest-kind: uv
           tag-format: pep440
-      - uses: legra-ai/github-actions/.github/actions/generate-changelog@3aed29f99e7a6a15dc066ab07ee293b64c65237e
+      - uses: legra-ai/github-actions/.github/actions/generate-changelog@6acdb7dd0aca16dc147b7658279203cd44489127
         with:
           revision: ${{ needs.prepare.outputs.revision }}
       - uses: softprops/action-gh-release@v3
