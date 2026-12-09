@@ -201,17 +201,21 @@ def test_owlrl_through_the_alias_expands_like_the_reference():
 
 
 def test_the_golden_ledger_stays_exact_through_import_owlrl():
-    # The closed ledger (PH-14) measured with every engine call made through `import owlrl`.
+    # ADR 0014 keeps differential reference graphs ordinary while engine calls
+    # pass through `import owlrl`; enabling a second alias changes the subject.
     code = (
         f"import sys; sys.path.insert(0, {str(ROOT / 'tests')!r})\n"
         "import owlrl, owlrl_reference as ref\n"
         "assert owlrl.__turbo__\n"
+        "from rdflib import Graph\n"
+        "from rdflib.graph import Graph as ReferenceGraph\n"
+        "assert Graph is ReferenceGraph\n"
         "ref.owlrl_turbo = owlrl\n"
         "report = ref.CorpusReport.measure(ref.Fixture.corpus(), ref.Ledger.load())\n"
         "assert report.observations() == report.ledger.expected_observations()\n"
         "print(report.exact, len(report.differences))"
     )
-    status, out, err = python(code, alias_env())
+    status, out, err = python(code, alias_env(RDFLIB_TURBO_ALIAS="0"))
     assert status == 0, err
     turbo = CorpusReport.measure(Fixture.corpus(), Ledger.load())
     assert out == f"{turbo.exact} {len(turbo.differences)}"
