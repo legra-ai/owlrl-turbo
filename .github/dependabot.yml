@@ -23,6 +23,9 @@ updates:
       cronjob: "37 9 * * *"
       timezone: Etc/UTC
     groups:
+      shared-actions:
+        applies-to: version-updates
+        patterns: ['legra-ai/github-actions*']
       compatible:
         update-types: [minor, patch]
         patterns: ['*']
