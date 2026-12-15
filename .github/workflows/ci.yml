@@ -298,7 +298,7 @@ jobs:
           tag_name: v${{ needs.prepare.outputs.version }}
           target_commitish: ${{ needs.prepare.outputs.revision }}
           body_path: CHANGELOG.md
-          prerelease: true
+          prerelease: ${{ contains(needs.prepare.outputs.version, 'a') || contains(needs.prepare.outputs.version, 'b') || contains(needs.prepare.outputs.version, 'rc') }}
           draft: true
       - uses: actions/download-artifact@v8
         with:
