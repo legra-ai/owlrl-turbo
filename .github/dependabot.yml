@@ -7,7 +7,11 @@ updates:
       cronjob: "37 9 * * *"
       timezone: Etc/UTC
     groups:
+      companions:
+        applies-to: version-updates
+        patterns: ['pyshacl-turbo', 'rdflib-turbo']
       compatible:
+        exclude-patterns: ['pyshacl-turbo', 'rdflib-turbo']
         update-types: [minor, patch]
         patterns: ['*']
       security:
