@@ -295,6 +295,9 @@ jobs:
           revision: ${{ needs.prepare.outputs.revision }}
       - uses: softprops/action-gh-release@v3
         with:
+          # GITHUB_TOKEN cannot release a revision whose workflow files differ
+          # from the default branch; the release writer holds that permission.
+          token: ${{ steps.writer.outputs.token }}
           tag_name: v${{ needs.prepare.outputs.version }}
           target_commitish: ${{ needs.prepare.outputs.revision }}
           body_path: CHANGELOG.md
@@ -316,7 +319,9 @@ jobs:
       - if: steps.pending.outputs.missing == 'true'
         run: uv publish --trusted-publishing always pending-packages/*
       - run: uv run --no-project python scripts/release_packages.py verify
-      - run: gh release edit "v$RELEASE_VERSION" --draft=false
+      - env:
+          GH_TOKEN: ${{ steps.writer.outputs.token }}
+        run: gh release edit "v$RELEASE_VERSION" --draft=false
 
   publish-coverage:
     name: Publish measured coverage
