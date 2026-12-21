@@ -11,7 +11,7 @@ PROVIDER = "84ba2d16ed5561689ed239421c80f349abe81382"
 
 def test_runtime_floor_requires_the_published_scoped_capture_provider():
     project = tomllib.loads((ROOT / "pyproject.toml").read_text())["project"]
-    assert project["dependencies"] == ["rdflib-turbo>=0.2.0a20"]
+    assert project["dependencies"] == ["rdflib-turbo>=0.2.1"]
 
 
 def steps(filename, job):
