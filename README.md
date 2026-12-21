@@ -54,7 +54,7 @@ the result 1.4–1.6× faster than pySHACL. Measurements of all three used toget
 
 ## Overview
 
-Functional alpha of native RDFS and OWL-RL materialization for Python. Uses the
+Native RDFS and OWL-RL materialization for Python. Uses the
 shared exact-term dataset runtime provided by rdflib-turbo, with native inference
 extracted from pyshacl-turbo. There is no runtime dependency on Python owlrl or
 pyshacl-turbo and no Python inference fallback.
@@ -201,7 +201,7 @@ OWL-RL, native/RDFLib conversion and complete SHACL pipelines. With the three
 repositories as siblings, run `make benchmark-companions`. Measurements use pinned
 published wheels and separate timing and peak RSS workers.
 
-Use `make dev` and `make check`. The initial alpha is published only by the
+Use `make dev` and `make check`. Releases are published only by the
 verified GitHub Actions workflow; see [release instructions](docs/releasing.md).
 
 Install rdflib-turbo first, then install this project with its test extra and run
