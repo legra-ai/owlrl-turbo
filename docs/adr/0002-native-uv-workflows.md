@@ -1,4 +1,4 @@
-# Native uv project workflows
+# ADR 0002: Native uv project workflows
 
 Status: Accepted
 
