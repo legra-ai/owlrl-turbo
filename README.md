@@ -245,7 +245,7 @@ facade with the standard-RDF/hasKey boundaries described in
 [ADR 0005](docs/adr/0005-deductive-closure-facade.md).
 
 The axiom options, diagnostic history and native copy/closure APIs require
-published `rdflib-turbo>=0.2.0a20`. Distinct ordinary Graph source and destination
+published `rdflib-turbo>=0.2.1`. Distinct ordinary Graph source and destination
 endpoints must share one backing Store; unrelated contexts are not captured.
 CI installs the exact minimum from the public
 registry and tests both RDFLib closure and independent native Graph expansion.
