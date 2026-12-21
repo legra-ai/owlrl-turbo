@@ -48,7 +48,10 @@ owlrl-turbo infers directly on the native dataset of
 [rdflib-turbo](https://github.com/legra-ai/rdflib-turbo#performance), which
 parses 6–12× and runs SPARQL 4–13× faster than RDFLib.
 [pyshacl-turbo](https://github.com/legra-ai/pyshacl-turbo#performance) validates
-the result 1.4–1.6× faster than pySHACL. Measurements of all three used together
+such a dataset 5.2–90× faster than pySHACL on
+[five realistic Core shape sets](https://github.com/legra-ai/pyshacl-turbo/blob/main/benchmarks/realistic-validation.md), and 238–378× faster on
+SPARQL constraints (CPU time, rdflib-turbo 0.2.13 with pyshacl-turbo 0.10.31).
+Measurements of all three used together
 — load, infer and validate on one shared dataset — are in
 [rdflib-turbo's whole-stack comparison](https://github.com/legra-ai/rdflib-turbo#load-infer-and-validate).
 
