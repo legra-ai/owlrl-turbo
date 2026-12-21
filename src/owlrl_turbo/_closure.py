@@ -5,7 +5,7 @@ import json
 from rdflib import URIRef
 from rdflib.graph import Dataset as RDFLibDataset
 from rdflib.graph import Graph
-from rdflib_turbo import Dataset, StoreDataset
+from rdflib_turbo import Dataset, InferenceOutput, StoreDataset
 from rdflib_turbo import Graph as NativeGraph
 from rdflib_turbo._native import NativeStore
 from rdflib_turbo._operations import _encode
@@ -59,7 +59,13 @@ def _expand(graph, mode, destination, axioms=False, daxioms=False, prior_error_m
     }
     target = _destination(graph, destination)
     if isinstance(graph, (NativeGraph, StoreDataset)):
-        graph.infer(inference=mode, destination=target, **options)
+        # The reference closure includes generalized statements.
+        graph.infer(
+            inference=mode,
+            destination=target,
+            output=InferenceOutput.GENERALIZED,
+            **options,
+        )
         return graph.last_inference
     multigraph = isinstance(graph, RDFLibDataset)
     if not multigraph and target.identifier != graph.identifier:
