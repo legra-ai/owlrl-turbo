@@ -34,7 +34,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           repository: legra-ai/rdflib-turbo
-          ref: 84ba2d16ed5561689ed239421c80f349abe81382
+          ref: c99492875daa85cd190ba971afedfaa002469b7e
           path: rdflib-turbo
       - uses: actions/setup-python@v7
         with:
