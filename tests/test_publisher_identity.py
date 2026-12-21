@@ -46,3 +46,16 @@ def test_releases_publish_automatically_as_patches():
         assert release["with"]["manifest-kind"] == "uv"
         assert release["with"]["tag-format"] == "pep440"
     assert jobs["prepare"]["needs"] == ["plan", "approve-release"]
+
+
+def test_github_release_is_created_and_published_by_the_release_writer():
+    """GITHUB_TOKEN may not release a revision with other workflow files."""
+    publish_job = yaml.safe_load((ROOT / ".github/workflows/ci.yml").read_text())["jobs"]["publish"]
+    steps = publish_job["steps"]
+    token = "${{ steps.writer.outputs.token }}"
+
+    create = [s for s in steps if s.get("uses", "").startswith("softprops/action-gh-release@")]
+    assert [step["with"].get("token") for step in create] == [token]
+
+    publish = [s for s in steps if "gh release edit" in s.get("run", "")]
+    assert [step.get("env", {}).get("GH_TOKEN") for step in publish] == [token]
