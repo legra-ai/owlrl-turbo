@@ -25,7 +25,7 @@ def test_independently_versioned_artifact_reports_installed_version(tmp_path, mo
 
 
 @pytest.mark.parametrize(
-    "package, next_minor", [("rdflib-turbo", "0.3.0"), ("pyshacl-turbo", "0.5.0")]
+    "package, next_minor", [("rdflib-turbo", "0.3.0"), ("pyshacl-turbo", "0.11.0")]
 )
 def test_companion_requirements_allow_coordinated_minor_releases(package, next_minor):
     requirements = [Requirement(value) for value in metadata.requires("owlrl-turbo")]

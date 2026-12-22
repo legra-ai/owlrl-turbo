@@ -888,7 +888,7 @@ packaging = [
 requires-dist = [
     { name = "owlrl", marker = "extra == 'test'", specifier = ">=7.1,<8" },
     { name = "packaging", marker = "extra == 'test'", specifier = ">=26.3" },
-    { name = "pyshacl-turbo", marker = "extra == 'test'", specifier = ">=0.4.1" },
+    { name = "pyshacl-turbo", marker = "extra == 'test'", specifier = ">=0.10.34" },
     { name = "pytest", marker = "extra == 'test'", specifier = ">=8,<10" },
     { name = "pytest-cov", marker = "extra == 'test'", specifier = ">=7.1,<8" },
     { name = "pyyaml", marker = "extra == 'test'", specifier = ">=6,<7" },
