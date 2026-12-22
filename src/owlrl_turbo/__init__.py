@@ -6,7 +6,7 @@ from typing import overload
 from rdflib import BNode
 from rdflib.graph import Dataset as RDFLibDataset
 from rdflib.graph import Graph
-from rdflib_turbo import Dataset, StoreDataset
+from rdflib_turbo import Dataset, InferenceOutput, StoreDataset
 from rdflib_turbo import Graph as NativeGraph
 
 from ._closure import (
@@ -149,6 +149,10 @@ def expand(
         finally:
             changes.close()
     expanded = native_source.infer(
-        inference=inference, destination=destination, **options
+        inference=inference,
+        destination=destination,
+        # The reference closure includes generalized statements.
+        output=InferenceOutput.GENERALIZED,
+        **options,
     ).to_rdflib()
     return expanded if multigraph else expanded.default_graph

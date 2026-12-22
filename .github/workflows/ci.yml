@@ -132,7 +132,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           repository: legra-ai/rdflib-turbo
-          ref: 2fe4775258c12042d2f50f493d986b2e31dd9724
+          ref: 10f3abca651eb3731c44e18aa03d6b6202eefb9f
           path: rdflib-turbo
       - uses: actions/setup-python@v7
         with:
@@ -184,7 +184,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           repository: legra-ai/rdflib-turbo
-          ref: 2fe4775258c12042d2f50f493d986b2e31dd9724
+          ref: 10f3abca651eb3731c44e18aa03d6b6202eefb9f
           path: rdflib-turbo
       - uses: actions-rust-lang/setup-rust-toolchain@v2
         with:
