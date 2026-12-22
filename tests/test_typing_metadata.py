@@ -37,8 +37,8 @@ def test_test_extra_runs_current_companion_release():
         for item in project["optional-dependencies"]["test"]
         if Requirement(item).name == "pyshacl-turbo"
     )
-    assert requirement.specifier.contains("0.4.1")
-    assert not requirement.specifier.contains("0.2.7")
+    assert requirement.specifier.contains("0.10.34")
+    assert not requirement.specifier.contains("0.10.33")
 
 
 def test_runtime_requirement_excludes_releases_without_native_closure_apis():

@@ -11,5 +11,5 @@ def test_companion_extra_accepts_current_public_release():
         for item in requires("owlrl-turbo")
         if Requirement(item).name == "pyshacl-turbo"
     )
-    assert companion.specifier.contains("0.4.1")
-    assert not companion.specifier.contains("0.2.10")
+    assert companion.specifier.contains("0.10.34")
+    assert not companion.specifier.contains("0.10.33")
