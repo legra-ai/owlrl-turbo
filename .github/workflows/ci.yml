@@ -34,7 +34,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-      - uses: legra-ai/github-actions/.github/actions/prepare-cargo-release@385703daa9284417c34d977e557b011ff7df15ed
+      - uses: legra-ai/github-actions/.github/actions/prepare-cargo-release@bd7f5b1272d5999b9209aabd0c5d6e2266737754
         id: release
         with:
           release-bump: patch
@@ -103,7 +103,7 @@ jobs:
           private-key: ${{ secrets.RELEASE_WRITER_APP_KEY }}
           owner: ${{ github.repository_owner }}
           repositories: ${{ github.event.repository.name }}
-      - uses: legra-ai/github-actions/.github/actions/prepare-cargo-release@385703daa9284417c34d977e557b011ff7df15ed
+      - uses: legra-ai/github-actions/.github/actions/prepare-cargo-release@bd7f5b1272d5999b9209aabd0c5d6e2266737754
         id: release
         with:
           release-bump: patch
@@ -284,13 +284,13 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: '3.13'
-      - uses: legra-ai/github-actions/.github/actions/tag-tested-release@385703daa9284417c34d977e557b011ff7df15ed
+      - uses: legra-ai/github-actions/.github/actions/tag-tested-release@bd7f5b1272d5999b9209aabd0c5d6e2266737754
         with:
           version: ${{ needs.prepare.outputs.version }}
           revision: ${{ needs.prepare.outputs.revision }}
           manifest-kind: uv
           tag-format: pep440
-      - uses: legra-ai/github-actions/.github/actions/generate-changelog@385703daa9284417c34d977e557b011ff7df15ed
+      - uses: legra-ai/github-actions/.github/actions/generate-changelog@bd7f5b1272d5999b9209aabd0c5d6e2266737754
         with:
           revision: ${{ needs.prepare.outputs.revision }}
       - uses: softprops/action-gh-release@v3
