@@ -190,6 +190,9 @@ the installed owlrl still reproduces the goldens.
 Regenerate the goldens with `gmake goldens` and this summary with
 `gmake divergence-readme`.
 
+An rdflib-turbo graph with N3 formulas or variables raises `NotImplementedError`, and an
+RDFLib graph with them raises `TypeError`. owlrl expands such graphs.
+
 ## Development
 
 Development uses native uv project commands and the committed `uv.lock`.
