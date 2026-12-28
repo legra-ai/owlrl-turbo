@@ -13,9 +13,9 @@ them. See [rdflib-turbo ADR 0079](https://github.com/legra-ai/rdflib-turbo/blob/
 Adopt that record's slices and gates for this package. Every slice must keep
 the frozen OWL-RL 7.6.2 goldens in `tests/owlrl-goldens` unchanged and
 reconcile `tests/divergences.toml` exactly, with no new entry. The
-intentional `haskey-all-properties` correction stays. Slice 4 is expected to
-move `language-tag-case` from gap to converged; this ledger records that
-change when it happens, not before.
+intentional `haskey-all-properties` correction stays. `language-tag-case` is
+converged: rdflib-turbo keeps the case of language tags since its
+[ADR 0097](https://github.com/legra-ai/rdflib-turbo/blob/main/docs/adr/0097-keep-the-spelling-of-language-tags.md).
 
 The Python facade, its public API and its mode selection (ADR 0005, 0006,
 0010) do not change. A provider release that moves internals is adopted here
