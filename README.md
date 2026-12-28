@@ -213,9 +213,9 @@ so does a ledgered kind that no longer occurs. A separate drift test checks that
 the installed owlrl still reproduces the goldens.
 
 <!-- owlrl-divergence-ledger:start -->
-![owlrl reference closures](https://img.shields.io/badge/owlrl%20goldens-21%2F29%20exact-yellow?style=flat)
+![owlrl reference closures](https://img.shields.io/badge/owlrl%20goldens-22%2F29%20exact-yellow?style=flat)
 
-**21 of 29 reference fixtures match owlrl 7.6.2 exactly; 7 ledgered differences remain.**
+**22 of 29 reference fixtures match owlrl 7.6.2 exactly; 6 ledgered differences remain.**
 
 | Kind | Rule | Status | Fixtures |
 | --- | --- | --- | --- |
@@ -225,7 +225,6 @@ the installed owlrl still reproduces the goldens.
 | `lexical-validity` | dt-not-type | intentional | `owlrl-dt-lexical-inconsistent` |
 | `literal-alias` | dt-type1 | intentional | `owlrl-dt-literal-alias` |
 | `nmtoken-hierarchy` | dt-type2 | intentional | `owlrl-dt-nmtoken` |
-| `language-tag-case` | rdfs4 | gap | `rdfs-language-tags` |
 <!-- owlrl-divergence-ledger:end -->
 
 Regenerate the goldens with `gmake goldens` and this summary with
