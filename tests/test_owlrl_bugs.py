@@ -122,6 +122,54 @@ def list_cases():
             )
 
 
+def incomplete_list_cases():
+    """owlrl uses the members that it finds where the rule needs all of them."""
+    one, two = "rdf:first :1", "rdf:first :2"
+    shapes = {
+        "no-rest": f":l {one} .",
+        "no-first-in-the-last-cell": f":l {one}; rdf:rest :m . :m rdf:rest rdf:nil .",
+        "no-nil": f":l {one}; rdf:rest :m . :m {two} .",
+        "complete": f":l {one}; rdf:rest :m . :m {two}; rdf:rest rdf:nil .",
+    }
+    rules = {
+        "intersectionOf": (
+            ":E owl:intersectionOf :l . :x a :1, :2 .",
+            (EX.x, RDF.type, EX.E),
+        ),
+        "hasKey": (
+            ":C owl:hasKey :l . :x a :C; :1 7; :2 8 . :y a :C; :1 7; :2 8 .",
+            (EX.x, OWL.sameAs, EX.y),
+        ),
+        "propertyChainAxiom": (
+            ":r owl:propertyChainAxiom :l . :x :1 :y . :y :2 :z .",
+            (EX.x, EX.r, EX.z),
+        ),
+    }
+    for rule, (axiom, conclusion) in rules.items():
+        for shape, cells in shapes.items():
+            fact = conclusion
+            if rule == "propertyChainAxiom" and ":2" not in cells:
+                fact = (EX.x, EX.r, EX.y)
+            found = Outcome(facts=frozenset({fact}))
+            yield Case(
+                f"{rule}-{shape}",
+                turtle(f"{axiom} {cells}"),
+                (fact,),
+                found,
+                found if shape == "complete" else Outcome(),
+            )
+    # Behaviour that stays: a loop ends the closure, in every rule that reads the list.
+    loop = Outcome(raises=ValueError)
+    for axiom in (
+        *(f":E owl:{name} :l ." for name in ("intersectionOf", "unionOf", "oneOf")),
+        ":C owl:hasKey :l . :x a :C .",
+        ":r owl:propertyChainAxiom :l .",
+        "[] a owl:AllDifferent; owl:members :l .",
+    ):
+        cells = f":l {one}; rdf:rest :m . :m {two}; rdf:rest :l ."
+        yield Case(f"loop-{axiom.split()[1]}", turtle(f"{axiom} {cells}"), (), loop, loop)
+
+
 def key_cases():
     def person(name: str, *values: int) -> str:
         pairs = "; ".join(f":k{i} {value}" for i, value in enumerate(values))
@@ -168,6 +216,10 @@ def lexical_cases():
         ("", XSD.base64Binary, reported, accepted),
         ("AA AA", XSD.base64Binary, reported, accepted),
         ("?x", XSD.anyURI, reported, accepted),
+        ("x", XSD.anyURI, accepted, accepted),
+        (":a", XSD.anyURI, reported, reported),
+        ("%zz", XSD.anyURI, reported, reported),
+        ("http://[", XSD.anyURI, reported, reported),
         ("24:00:00", XSD.time, reported, accepted),
         ("2020-01-01T24:00:00", XSD.dateTime, reported, accepted),
         ("2020-01-01T00:00:00.1234567", XSD.dateTime, reported, accepted),
@@ -288,6 +340,7 @@ def message_cases():
 
 CASES = [
     *list_cases(),
+    *incomplete_list_cases(),
     *key_cases(),
     *lexical_cases(),
     *datatype_cases(),

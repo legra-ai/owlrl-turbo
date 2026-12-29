@@ -173,6 +173,7 @@ wrong, and its own code or documentation says that the case should work.
 | `owl:AllDifferent`, and the last member is the same as another one | no error | error |
 | `owl:AllDisjointProperties`, and the last property overlaps with another one | no error | error |
 | Something is in a class and in its complement | the error names the class | the error names the thing |
+| A list that is cut off, in `owl:intersectionOf`, `owl:hasKey` or `owl:propertyChainAxiom` | conclusions from the members that are there | no conclusion that needs the whole list |
 | `:a owl:sameAs 7` | `:a` becomes a datatype | `:a` doesn't become a datatype |
 | An invalid `xsd:decimal`, an empty date or time | the closure stops with an exception | error message in the result |
 | `0.0`, `INF` or `NaN` as `xsd:double`, an empty `xsd:hexBinary`, the time `24:00:00` | reported as invalid | valid, as in XML Schema |
