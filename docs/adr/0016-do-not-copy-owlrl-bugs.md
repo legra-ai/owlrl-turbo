@@ -1,6 +1,6 @@
 # ADR 0016: Do not copy the bugs of owlrl
 
-Status: Accepted; the corrections need the rdflib-turbo release with its ADR 0095
+Status: Accepted; the corrections need rdflib-turbo 0.2.68 (its ADR 0095)
 
 The owner ruled on 2026-12-28: "when the original gives a wrong result and their
 own docs or code says that it should be working, then its a bug in the original
