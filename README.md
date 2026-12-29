@@ -195,6 +195,8 @@ Some invalid literals aren't reported:
 
 What is only unusual in owlrl stays the same.
 [ADR 0016](https://github.com/legra-ai/owlrl-turbo/blob/main/docs/adr/0016-do-not-copy-owlrl-bugs.md)
+has the rule, and
+[Bugs of owlrl](https://github.com/legra-ai/owlrl-turbo/blob/main/docs/owlrl-bugs.md)
 has the evidence for each bug and the list of behaviour that stays.
 
 ## Reference closure parity
