@@ -4,8 +4,8 @@ Status: Accepted
 
 ## Evidence
 
-The owner ruled on 2026-11-28 that every turbo package is a drop-in by default
-and that the `-turbo` import names are opt-in. pyshacl-turbo did this for
+Every turbo package is a drop-in by default, and the `-turbo` import names are
+opt-in. pyshacl-turbo did this for
 `import pyshacl` (its ADR 0049, PH-32) and rdflib-turbo for `import rdflib`
 (its ADR 0081). This record does the same for `import owlrl` (PH-37).
 
