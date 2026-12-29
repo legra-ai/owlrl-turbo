@@ -5,6 +5,8 @@
 # unlisted kind fails, and so does a listed kind or fixture that no longer occurs.
 #
 # status = "intentional": a deliberate, ADR-recorded departure from the reference.
+#   ADR 0016: owlrl's own code or documentation says that its result is a bug.
+#   tests/test_owlrl_bugs.py has a small case for each of them.
 # status = "gap": an unratified difference that remains to be resolved.
 # status = "converged": a difference described in ADR prose that the corpus shows
 # no longer occurs; its classifier must observe nothing in any fixture.
@@ -14,12 +16,65 @@ kind = "haskey-all-properties"
 status = "intentional"
 rule = "prp-key"
 spec = "https://www.w3.org/TR/owl2-profiles/#Reasoning_in_OWL_2_RL_and_RDF_Graphs_using_Rules"
-adr = "docs/adr/0001-inference-contract.md"
+adr = "docs/adr/0016-do-not-copy-owlrl-bugs.md"
 fixtures = ["owlrl-prp-haskey"]
 summary = """Native owl:hasKey requires every key property to share a value. The \
 pinned reference compares the key list incompletely, so it equates individuals \
 that agree on only the first key property and then copies their facts through \
 owl:sameAs replacement."""
+
+[[divergence]]
+kind = "list-last-member"
+status = "intentional"
+rule = "eq-diff2, eq-diff3, prp-adp"
+spec = "https://www.w3.org/TR/owl2-profiles/#Reasoning_in_OWL_2_RL_and_RDF_Graphs_using_Rules"
+adr = "docs/adr/0016-do-not-copy-owlrl-bugs.md"
+fixtures = ["owlrl-eq-alldifferent-last", "owlrl-prp-alldisjoint-last"]
+summary = """The reference stops both loops over an owl:AllDifferent or \
+owl:AllDisjointProperties list one member early and never reports a conflict with \
+the last member. The native runtime compares every pair."""
+
+[[divergence]]
+kind = "complement-element"
+status = "intentional"
+rule = "cls-com"
+spec = "https://www.w3.org/TR/owl2-profiles/#Reasoning_in_OWL_2_RL_and_RDF_Graphs_using_Rules"
+adr = "docs/adr/0016-do-not-copy-owlrl-bugs.md"
+fixtures = ["owlrl-cls-inconsistent"]
+summary = """The reference reports the complement class where its message announces the \
+element. The native runtime names the element."""
+
+[[divergence]]
+kind = "lexical-validity"
+status = "intentional"
+rule = "dt-not-type"
+spec = "https://www.w3.org/TR/xmlschema11-2/"
+adr = "docs/adr/0016-do-not-copy-owlrl-bugs.md"
+fixtures = ["owlrl-dt-lexical-inconsistent"]
+summary = """The reference judges a text by what its Python converters accept: it reports \
+zero as xsd:double and empty texts, and accepts an xsd:hexBinary of odd length and \
+text after a fraction of a second. The native runtime reports a literal exactly \
+when its text is outside the lexical space that XML Schema defines."""
+
+[[divergence]]
+kind = "literal-alias"
+status = "intentional"
+rule = "dt-type1"
+spec = "https://www.w3.org/TR/owl2-profiles/#Reasoning_in_OWL_2_RL_and_RDF_Graphs_using_Rules"
+adr = "docs/adr/0016-do-not-copy-owlrl-bugs.md"
+fixtures = ["owlrl-dt-literal-alias"]
+summary = """The reference adds a sameAs alias of a typed literal to its list of datatypes, \
+instead of the datatype of the literal, and types the alias rdfs:Datatype."""
+
+[[divergence]]
+kind = "nmtoken-hierarchy"
+status = "intentional"
+rule = "dt-type2"
+spec = "https://www.w3.org/TR/xmlschema11-2/#NMTOKEN"
+adr = "docs/adr/0016-do-not-copy-owlrl-bugs.md"
+fixtures = ["owlrl-dt-nmtoken"]
+summary = """The reference's subsumption table puts xsd:NMTOKEN below xsd:Name, against its \
+own axiom table and XML Schema, where it restricts xsd:token."""
 
 [[divergence]]
 kind = "language-tag-case"

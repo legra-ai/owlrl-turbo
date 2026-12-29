@@ -1,5 +1,6 @@
 """Native Store views execute directly without conversion to the legacy Dataset."""
 
+import corrected_owlrl
 import owlrl
 import pytest
 from rdflib import BNode, Namespace, URIRef
@@ -62,7 +63,7 @@ def test_native_semantics_flags_and_diagnostics_match_reference(
     kind, name, axioms, daxioms, monkeypatch
 ):
     expected, actual = source(kind, False), source(kind, True)
-    reference = getattr(owlrl, name)(expected, axioms, daxioms)
+    reference = getattr(corrected_owlrl, name)(expected, axioms, daxioms)
     semantics = getattr(owlrl_turbo, name)(actual, axioms, daxioms)
     monkeypatch.setattr(Dataset, "from_rdflib", forbid_conversion)
     held = semantics.error_messages

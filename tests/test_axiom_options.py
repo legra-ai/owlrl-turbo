@@ -1,5 +1,6 @@
 """Axiomatic options execute the candidate native runtime against owlrl 7.6.2."""
 
+import corrected_owlrl
 import owlrl
 import pytest
 from rdflib import Dataset as RDFLibDataset
@@ -33,9 +34,12 @@ def ordinary(graph):
 def test_closure_axiomatic_options_match_complete_reference(name, axioms, daxioms, kind):
     expected, actual = source(kind), source(kind)
     destination = URIRef(EX.output) if kind == "dataset-named" else None
-    for engine, graph in [(owlrl, expected), (owlrl_turbo, actual)]:
+    for engine, rules, graph in [
+        (owlrl, corrected_owlrl, expected),
+        (owlrl_turbo, owlrl_turbo, actual),
+    ]:
         closure = engine.DeductiveClosure(
-            getattr(engine, name), axiomatic_triples=axioms, datatype_axioms=daxioms
+            getattr(rules, name), axiomatic_triples=axioms, datatype_axioms=daxioms
         )
         assert closure.axiomatic_triples is axioms
         assert closure.datatype_axioms is daxioms
@@ -52,7 +56,7 @@ def test_closure_axiomatic_options_match_complete_reference(name, axioms, daxiom
 )
 def test_direct_semantics_mutable_flags_are_forwarded(name, axioms, daxioms):
     expected, actual = source("graph"), source("graph")
-    for engine, graph in [(owlrl, expected), (owlrl_turbo, actual)]:
+    for engine, graph in [(corrected_owlrl, expected), (owlrl_turbo, actual)]:
         semantics = getattr(engine, name)(graph, False, False)
         semantics.axioms, semantics.daxioms = axioms, daxioms
         assert semantics.graph is graph
@@ -76,7 +80,7 @@ def test_functional_native_options_preserve_nonmutating_default(inference, name,
     assert set(graph.to_rdflib().quads()) == original
     expected = source("graph")
     owlrl.DeductiveClosure(
-        getattr(owlrl, name), axiomatic_triples=True, datatype_axioms=True
+        getattr(corrected_owlrl, name), axiomatic_triples=True, datatype_axioms=True
     ).expand(expected)
     converted = result.to_rdflib()
     converted.default_union = True

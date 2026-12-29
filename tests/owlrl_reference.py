@@ -13,7 +13,7 @@ from collections.abc import Iterable, Iterator
 from dataclasses import dataclass
 from pathlib import Path
 
-from rdflib import OWL, Graph, Literal, URIRef
+from rdflib import OWL, RDF, RDFS, XSD, Graph, Literal, Namespace, URIRef
 from rdflib.compare import to_canonical_graph
 from rdflib.term import Node
 from rdflib.util import from_n3
@@ -29,6 +29,8 @@ README = ROOT / "README.md"
 GOLDEN_TOOLS = ROOT / "tools" / "owlrl-goldens" / "pyproject.toml"
 HEADER = re.compile(r"# owlrl-golden owlrl==(?P<version>\S+) mode=(?P<mode>\S+)")
 TERM = re.compile(r'<[^>]*>|_:\S+|"(?:[^"\\]|\\.)*"(?:@[A-Za-z0-9-]+|\^\^<[^>]*>)?')
+
+ERR = Namespace("http://www.daml.org/2002/03/agents/agent-ont#")
 
 Nodes = tuple[Node, Node, Node]
 
@@ -77,6 +79,11 @@ class Status(enum.Enum):
 
 class DivergenceKind(enum.Enum):
     HASKEY_ALL_PROPERTIES = "haskey-all-properties"
+    LIST_LAST_MEMBER = "list-last-member"
+    COMPLEMENT_ELEMENT = "complement-element"
+    LEXICAL_VALIDITY = "lexical-validity"
+    LITERAL_ALIAS = "literal-alias"
+    NMTOKEN_HIERARCHY = "nmtoken-hierarchy"
     LANGUAGE_TAG_CASE = "language-tag-case"
     GENERALIZED_RDF_EXCLUSION = "generalized-rdf-exclusion"
     DATATYPE_VALUE = "datatype-value"
@@ -214,6 +221,15 @@ class Fixture:
     def source(self) -> Graph:
         return Graph().parse(self.path, format="nt")
 
+    def literal_aliases(self) -> frozenset[Node]:
+        """Both ends of every sameAs statement about a typed literal."""
+        return frozenset(
+            term
+            for s, _p, o in self.source().triples((None, OWL.sameAs, None))
+            if isinstance(o, Literal) and o.datatype is not None
+            for term in (s, o)
+        )
+
     def turbo_closure(self) -> Graph:
         graph = self.source()
         owlrl_turbo.DeductiveClosure(self.mode.turbo_semantics).expand(graph)
@@ -255,6 +271,16 @@ class Difference:
             for term in (statement.subject, statement.object)
         )
 
+    def message(self, side: Side, statement: Statement) -> str | None:
+        """The text of the error report that a statement belongs to, on its own side."""
+        own = self.golden_only if side is Side.GOLDEN_ONLY else self.turbo_only
+        texts = [
+            str(other.nodes[2])
+            for other in own
+            if other.subject == statement.subject and other.predicate == ERR.error.n3()
+        ]
+        return texts[0] if len(texts) == 1 else None
+
     def observations(self) -> frozenset[Observation]:
         classifier = Classifier(self)
         kinds = {classifier.classify(side, statement) for side, statement in self.sided()}
@@ -268,7 +294,17 @@ class Classifier:
     def classify(self, side: Side, statement: Statement) -> DivergenceKind:
         if self.is_language_tag_case(side, statement):
             return DivergenceKind.LANGUAGE_TAG_CASE
-        subject, predicate, _object = nodes = statement.nodes
+        subject, predicate, obj = nodes = statement.nodes
+        message = self.difference.message(side, statement)
+        if message is not None:
+            for correction in MESSAGE_CORRECTIONS:
+                if correction.explains(side, message):
+                    return correction.kind
+        if side is Side.GOLDEN_ONLY and predicate == RDF.type:
+            if obj == XSD.Name and getattr(subject, "datatype", None) == XSD.NMTOKEN:
+                return DivergenceKind.NMTOKEN_HIERARCHY
+            if obj == RDFS.Datatype and subject in self.difference.fixture.literal_aliases():
+                return DivergenceKind.LITERAL_ALIAS
         if isinstance(subject, Literal) or not isinstance(predicate, URIRef):
             return DivergenceKind.GENERALIZED_RDF_EXCLUSION
         if self.difference.key_equated() & {statement.subject, statement.object}:
@@ -284,6 +320,69 @@ class Classifier:
             return False
         folded = fold_language(statement)
         return any(fold_language(other) == folded for other in self.difference.opposite(side))
+
+
+@dataclass(frozen=True)
+class MessageCorrection:
+    """The only error reports that owlrl gives wrongly, by side and exact wording."""
+
+    kind: DivergenceKind
+    side: Side
+    wording: re.Pattern[str]
+
+    def explains(self, side: Side, message: str) -> bool:
+        return side is self.side and self.wording.fullmatch(message) is not None
+
+
+def lexical_wording(value: str, datatypes: str) -> re.Pattern[str]:
+    return re.compile(
+        f"Lexical value of the literal '{value}' does not match its datatype "
+        rf"\({re.escape(str(XSD))}(?:{datatypes})\)"
+    )
+
+
+MESSAGE_CORRECTIONS = (
+    MessageCorrection(
+        DivergenceKind.LIST_LAST_MEMBER,
+        Side.TURBO_ONLY,
+        re.compile(
+            r"'sameAs' and 'AllDifferent' cannot be used on the same subject-object pair: \(.*\)"
+            r"|Disjoint properties in an 'AllDisjointProperties' are not really disjoint: .*"
+        ),
+    ),
+    MessageCorrection(
+        DivergenceKind.COMPLEMENT_ELEMENT,
+        Side.GOLDEN_ONLY,
+        re.compile(r"Violation of complementarity for classes \S+ and (\S+) on element \1"),
+    ),
+    MessageCorrection(
+        DivergenceKind.COMPLEMENT_ELEMENT,
+        Side.TURBO_ONLY,
+        re.compile(r"Violation of complementarity for classes \S+ and (\S+) on element (?!\1$)\S+"),
+    ),
+    # owlrl rejects zero and empty texts ...
+    MessageCorrection(
+        DivergenceKind.LEXICAL_VALIDITY,
+        Side.GOLDEN_ONLY,
+        lexical_wording(r"[+-]?0*\.?0*(?:[eE][+-]?[0-9]+)?", "double|float"),
+    ),
+    MessageCorrection(
+        DivergenceKind.LEXICAL_VALIDITY,
+        Side.GOLDEN_ONLY,
+        lexical_wording("", "normalizedString|hexBinary|base64Binary"),
+    ),
+    # ... and accepts half a byte and text after a fraction of a second.
+    MessageCorrection(
+        DivergenceKind.LEXICAL_VALIDITY,
+        Side.TURBO_ONLY,
+        lexical_wording("(?:[0-9a-fA-F]{2})*[0-9a-fA-F]", "hexBinary"),
+    ),
+    MessageCorrection(
+        DivergenceKind.LEXICAL_VALIDITY,
+        Side.TURBO_ONLY,
+        lexical_wording(r".*:[0-9]{2}\.[0-9]+[^0-9].*", "dateTime|time"),
+    ),
+)
 
 
 def fold_language(statement: Statement) -> Statement:
