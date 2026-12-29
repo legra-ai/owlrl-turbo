@@ -1,9 +1,17 @@
 # Coverage badges
 
-Successful main-branch CI and daily scheduled runs publish the measured reports
-and badges to [GitHub Pages](https://legra-ai.github.io/owlrl-turbo/). PRs retain
-artifacts without publishing; failed checks leave the last successful snapshot.
-The public report identifies its measured source revision and date.
+Successful main-branch CI and daily scheduled runs supply the measured
+[coverage report](https://legra-ai.github.io/owlrl-turbo/coverage/) and the
+badges. The public report identifies its measured source revision and date.
+
+`grapharch.yml` is the only workflow that publishes to GitHub Pages, because each
+publication replaces the whole site. It runs after a change on main, daily, and
+after each successful package CI run on main. It puts the documentation at the
+root, the report at `coverage/` and `reports/`, and the badge files at the root.
+`scripts/coverage_snapshot.py` selects the measurements of the latest successful
+package CI run on main, so failed checks leave the last successful snapshot. If
+the documentation or the snapshot is missing, the published site stays as it is.
+Pull requests assemble the same site as an artifact and never publish it.
 
 Python line and branch badges cover owlrl-turbo's own Python package, with 100%
 required in CI. The Rust badges explicitly describe the shared rdflib-turbo

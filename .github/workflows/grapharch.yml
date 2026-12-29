@@ -8,16 +8,30 @@ on:
   pull_request:
     branches: ["main"]
   workflow_dispatch:
+  # The package CI run measures the coverage that the site shows.
+  workflow_run:
+    workflows: [Tests and wheels]
+    types: [completed]
+    branches: ["main"]
 
 permissions:
   contents: read
 
+# A run that waits is replaced by a newer one. A run that has nothing to publish
+# gets a group of its own, so that it cannot replace one that has.
+concurrency:
+  group: documentation-${{ github.event_name == 'workflow_run' && github.event.workflow_run.conclusion != 'success' && github.run_id || github.ref }}
+  cancel-in-progress: false
+
 jobs:
   documentation:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
         with:
+          # The branch, not the commit: a repeated run publishes the current main.
+          ref: ${{ github.ref }}
           persist-credentials: false
       - name: Install GraphArch
         id: grapharch
@@ -37,3 +51,65 @@ jobs:
           name: grapharch-website
           path: ${{ runner.temp }}/grapharch-output/site
           if-no-files-found: error
+
+  site:
+    name: Documentation with measured coverage
+    needs: documentation
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.ref }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          version: "0.13.7"
+      - name: Select the latest successful measured package snapshot
+        id: coverage
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: uv run --no-project python scripts/coverage_snapshot.py
+      - uses: actions/download-artifact@v8
+        with:
+          name: native-rust-coverage
+          run-id: ${{ steps.coverage.outputs.run-id }}
+          github-token: ${{ github.token }}
+          path: site/reports
+      - name: Validate coverage provenance and render the report and badges
+        shell: uv run --no-project python {0}
+        run: |
+          import json, re, subprocess, sys
+          from pathlib import Path
+          revision = json.loads(Path("site/reports/summary.json").read_text())["owlrl_revision"]
+          if not re.fullmatch(r"[0-9a-f]{40}", revision):
+              raise ValueError("Coverage must identify its actual measured source commit")
+          subprocess.run(["git", "merge-base", "--is-ancestor", revision, "HEAD"], check=True)
+          subprocess.run([sys.executable, "scripts/coverage_site.py", "--python", "site/reports/owlrl-python-coverage.json", "--rust", "site/reports/summary.json", "--output", "site", "--project", "owlrl-turbo", "--revision", revision], check=True)
+      - uses: actions/download-artifact@v8
+        with:
+          name: grapharch-website
+          path: documentation-site
+      - name: Put the documentation at the root and the report under coverage
+        run: uv run --no-project python scripts/documentation_site.py --documentation documentation-site --output site
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+
+  deploy:
+    name: Publish the site
+    needs: site
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v5
+        id: deployment
