@@ -27,9 +27,10 @@ jobs:
       - name: Build the documentation site
         env:
           GRAPHARCH: ${{ steps.grapharch.outputs.binary-path }}
+          GITHUB_TOKEN: ${{ github.token }}
           GRAPHARCH_SOURCE: "."
         run: |
-          "$GRAPHARCH" build --offline --output "$RUNNER_TEMP/grapharch-output" -- "$GRAPHARCH_SOURCE" || exit $?
+          "$GRAPHARCH" build --output "$RUNNER_TEMP/grapharch-output" -- "$GRAPHARCH_SOURCE" || exit $?
           test -f "$RUNNER_TEMP/grapharch-output/site/index.html"
       - uses: actions/upload-artifact@v7
         with:
