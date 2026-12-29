@@ -1,0 +1,5 @@
+<urn:x> <urn:q> "abc"^^<http://www.w3.org/2001/XMLSchema#hexBinary> .
+<urn:x> <urn:s> "2020-01-01T00:00:00.5junk"^^<http://www.w3.org/2001/XMLSchema#dateTime> .
+<urn:x> <urn:t> "0.0"^^<http://www.w3.org/2001/XMLSchema#double> .
+<urn:x> <urn:u> ""^^<http://www.w3.org/2001/XMLSchema#normalizedString> .
+<urn:x> <urn:v> ""^^<http://www.w3.org/2001/XMLSchema#hexBinary> .

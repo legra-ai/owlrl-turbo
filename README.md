@@ -151,9 +151,7 @@ are not claimed.
 
 Programmatic inference retains generalized RDF terms, including literal subjects.
 Strict document formats retain their own syntax contracts. Explicit
-`interpret_owl_imports` parsing is separate from closure execution. Native
-owl:hasKey checks every property, intentionally differing from the pinned Python
-reasoner's incomplete comparison. The canonical Dataset and streaming writeback
+`interpret_owl_imports` parsing is separate from closure execution. The canonical Dataset and streaming writeback
 source integration still requires coordinated installed-wheel acceptance; see
 [ADR 0011](docs/adr/0011-stream-private-inference-changes.md).
 
@@ -163,6 +161,41 @@ dataset. Requires Python 3.11+; rdflib-turbo supplies the native platform wheel 
 builds its extension from source.
 
 MIT OR Apache-2.0. Copyright 2026 DataRoad Inc, Delaware, USA, trading as Legra.
+
+## Where the result differs from owlrl
+
+owlrl-turbo gives what owlrl gives, except where owlrl has a bug: its result is
+wrong, and its own code or documentation says that the case should work.
+
+| Your data | owlrl 7.6.2 | owlrl-turbo |
+| --- | --- | --- |
+| `owl:hasKey`, and only the last key value differs | makes the two things the same | keeps them apart |
+| `owl:AllDifferent`, and the last member is the same as another one | no error | error |
+| `owl:AllDisjointProperties`, and the last property overlaps with another one | no error | error |
+| Something is in a class and in its complement | the error names the class | the error names the thing |
+| `:a owl:sameAs 7` | `:a` becomes a datatype | `:a` doesn't become a datatype |
+| An invalid `xsd:decimal`, an empty date or time | the closure stops with an exception | error message in the result |
+| `0.0`, `INF` or `NaN` as `xsd:double`, an empty `xsd:hexBinary`, the time `24:00:00` | reported as invalid | valid, as in XML Schema |
+| `inf`, `-inf` or `nan` as `xsd:double` or `xsd:float` | reported as invalid | valid, a deliberate exception: XML Schema doesn't have them, but RDFLib writes `INF` and `NaN` that way when it reads a file |
+| `1_0` or ` 1 ` as `xsd:integer`, `abc` as `xsd:hexBinary` | valid | reported as invalid, as in XML Schema |
+| An `xsd:NMTOKEN` such as `1a` | also an `xsd:Name` | an `xsd:token`, not an `xsd:Name` |
+| RDFS closure with `datatype_axioms` | `xsd:nonNegativeInteger` and `xsd:negativeInteger` missing | present |
+| `axiomatic_triples` with `rdf:_1` and `rdf:_3` | describes `rdf:_1` only | describes `rdf:_1` to `rdf:_3` |
+
+Some invalid literals aren't reported:
+
+- `xsd:gYear`, `xsd:gYearMonth`, `xsd:gMonth`, `xsd:gDay`, `xsd:gMonthDay` and
+  `xsd:duration` are never checked, and an RDFS closure checks no literals. This
+  is as in owlrl.
+- RDFLib replaces some texts by valid ones when it creates a literal. `"1_0"` as
+  `xsd:integer` becomes `10`, `"junk"` as `xsd:boolean` becomes `false`, and `"!"`
+  as `xsd:base64Binary` becomes an empty text. A Dataset, Graph or Store of
+  rdflib-turbo keeps the text that it reads itself, and it is reported. RDFLib keeps
+  most of these texts too with `rdflib.NORMALIZE_LITERALS = False`.
+
+What is only unusual in owlrl stays the same.
+[ADR 0016](https://github.com/legra-ai/owlrl-turbo/blob/main/docs/adr/0016-do-not-copy-owlrl-bugs.md)
+has the evidence for each bug and the list of behaviour that stays.
 
 ## Reference closure parity
 
@@ -177,13 +210,18 @@ so does a ledgered kind that no longer occurs. A separate drift test checks that
 the installed owlrl still reproduces the goldens.
 
 <!-- owlrl-divergence-ledger:start -->
-![owlrl reference closures](https://img.shields.io/badge/owlrl%20goldens-22%2F24%20exact-yellow?style=flat)
+![owlrl reference closures](https://img.shields.io/badge/owlrl%20goldens-21%2F29%20exact-yellow?style=flat)
 
-**22 of 24 reference fixtures match owlrl 7.6.2 exactly; 2 ledgered differences remain.**
+**21 of 29 reference fixtures match owlrl 7.6.2 exactly; 7 ledgered differences remain.**
 
 | Kind | Rule | Status | Fixtures |
 | --- | --- | --- | --- |
 | `haskey-all-properties` | prp-key | intentional | `owlrl-prp-haskey` |
+| `list-last-member` | eq-diff2, eq-diff3, prp-adp | intentional | `owlrl-eq-alldifferent-last`, `owlrl-prp-alldisjoint-last` |
+| `complement-element` | cls-com | intentional | `owlrl-cls-inconsistent` |
+| `lexical-validity` | dt-not-type | intentional | `owlrl-dt-lexical-inconsistent` |
+| `literal-alias` | dt-type1 | intentional | `owlrl-dt-literal-alias` |
+| `nmtoken-hierarchy` | dt-type2 | intentional | `owlrl-dt-nmtoken` |
 | `language-tag-case` | rdfs4 | gap | `rdfs-language-tags` |
 <!-- owlrl-divergence-ledger:end -->
 
