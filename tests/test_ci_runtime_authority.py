@@ -6,7 +6,7 @@ from pathlib import Path
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
-PROVIDER = "cd051b0a9c6c94c95d71e051a08e8506dc11e239"
+PROVIDER = "e5f0ebc9214d3bb085c07a16c1d59ec5b06f7a93"
 
 
 def test_runtime_floor_requires_the_published_scoped_capture_provider():
