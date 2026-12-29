@@ -38,9 +38,19 @@ never see the invalid text.
 
 | owlrl 7.6.2 | Texts |
 | --- | --- |
-| reports valid literals | zero, `INF` and `NaN` as xsd:double or xsd:float, and numbers beyond their range; an empty xsd:normalizedString, xsd:hexBinary or xsd:base64Binary; `24:00:00`, more than six decimals in a time, years beyond 9999; an rdf:XMLLiteral with plain text or several elements |
-| accepts invalid literals | `1_0`, ` 1 `, digits of other scripts; `NaN` as xsd:decimal; `TRUE`; an odd number of xsd:hexBinary characters; text after the decimals of a time; time zones beyond 14 hours |
+| reports valid literals | zero, `INF` and `NaN` as xsd:double or xsd:float, and numbers beyond their range; an empty xsd:normalizedString, xsd:hexBinary or xsd:base64Binary; xsd:base64Binary with single spaces between the characters, such as `AA AA`; an xsd:anyURI that begins with `?`; `24:00:00`, more than six decimals in a time; years beyond 9999, the year 0000 and negative years |
+| accepts invalid literals | `1_0`, ` 1 `, digits of other scripts; `NaN` as xsd:decimal; `TRUE`; an odd number of xsd:hexBinary characters; xsd:base64Binary with wrong padding, such as `QQ===` or `QR==`; dates and times without leading zeros, such as `2020-1-1` or `1:00:00`; text after the decimals of a time; time zones beyond 14 hours |
 | ends the closure with an exception | an xsd:decimal that Python can't read; an empty date or time |
+
+For two of these, owlrl's code rejects the text on purpose, and its documentation
+names the standard that says otherwise:
+
+- Numbers beyond the range of xsd:double or xsd:float. owlrl checks "upper and
+  lower values, as required by xsd" (`DatatypeHandling.py` line 270). XML Schema has
+  no such limits: a larger number is a valid text for infinity, a smaller one for
+  zero.
+- An xsd:anyURI that begins with `?`. owlrl tests for "the RFC" (line 143). RFC 3986
+  allows a relative reference with only a query, and XML Schema 1.1 allows any text.
 
 One deliberate exception: exactly `inf`, `-inf` and `nan` are accepted as
 xsd:double and xsd:float, though XML Schema doesn't have these texts. RDFLib writes
@@ -65,3 +75,7 @@ for owl:allValuesFrom.
   excludes this case on purpose.
 - An owl:maxQualifiedCardinality other than 0 or 1 has no effect (marked "TODO").
 - dt-eq and dt-diff aren't applied; the code says so.
+- A list without its end, or with a cell without rdf:first, counts as a list of the
+  members that are there.
+- A list that is a loop ends the closure with a ValueError. For owl:intersectionOf,
+  owl:unionOf and owl:oneOf, owlrl-turbo goes on with the members of the loop.
