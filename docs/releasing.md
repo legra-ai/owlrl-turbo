@@ -1,7 +1,7 @@
 # Releases
 
-The sibling repositories are /Users/jgeluk/Work/pyshacl-turbo, rdflib-turbo and
-owlrl-turbo, with public repositories under legra-ai. Original code has the same
+The sibling repositories are pyshacl-turbo, rdflib-turbo and owlrl-turbo, with
+public repositories under legra-ai. Original code has the same
 MIT OR Apache-2.0 license and owner review/signature conventions. Scoped
 Conventional Commit headers are checked locally and on PRs. Dependabot checks
 Cargo (where applicable), Python and Actions dependencies daily.

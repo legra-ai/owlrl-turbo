@@ -2,11 +2,11 @@
 
 [![PyPI](https://img.shields.io/pypi/v/owlrl-turbo?style=flat)](https://pypi.org/project/owlrl-turbo/)
 [![Tests and wheels](https://img.shields.io/github/actions/workflow/status/legra-ai/owlrl-turbo/ci.yml?branch=main&label=Tests%20and%20wheels&logo=github&style=flat)](https://github.com/legra-ai/owlrl-turbo/actions/workflows/ci.yml)
-[![Python line coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Flegra-ai.github.io%2Fowlrl-turbo%2Fpython-lines.json&style=flat)](https://legra-ai.github.io/owlrl-turbo/)
-[![Python branch coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Flegra-ai.github.io%2Fowlrl-turbo%2Fpython-branches.json&style=flat)](https://legra-ai.github.io/owlrl-turbo/)
-[![Shared runtime Rust line coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Flegra-ai.github.io%2Fowlrl-turbo%2Frust-lines.json&style=flat)](https://legra-ai.github.io/owlrl-turbo/)
-[![Shared runtime Rust region coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Flegra-ai.github.io%2Fowlrl-turbo%2Frust-regions.json&style=flat)](https://legra-ai.github.io/owlrl-turbo/)
-[![Shared runtime Rust function coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Flegra-ai.github.io%2Fowlrl-turbo%2Frust-functions.json&style=flat)](https://legra-ai.github.io/owlrl-turbo/)
+[![Python line coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Flegra-ai.github.io%2Fowlrl-turbo%2Fpython-lines.json&style=flat)](https://legra-ai.github.io/owlrl-turbo/coverage/)
+[![Python branch coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Flegra-ai.github.io%2Fowlrl-turbo%2Fpython-branches.json&style=flat)](https://legra-ai.github.io/owlrl-turbo/coverage/)
+[![Shared runtime Rust line coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Flegra-ai.github.io%2Fowlrl-turbo%2Frust-lines.json&style=flat)](https://legra-ai.github.io/owlrl-turbo/coverage/)
+[![Shared runtime Rust region coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Flegra-ai.github.io%2Fowlrl-turbo%2Frust-regions.json&style=flat)](https://legra-ai.github.io/owlrl-turbo/coverage/)
+[![Shared runtime Rust function coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Flegra-ai.github.io%2Fowlrl-turbo%2Frust-functions.json&style=flat)](https://legra-ai.github.io/owlrl-turbo/coverage/)
 
 ## Performance
 

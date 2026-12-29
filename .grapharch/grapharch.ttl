@@ -1,5 +1,10 @@
 @prefix artgov: <https://ekgf.org/ontology/artifact-governance#> .
+@prefix ga: <https://ekgf.org/ontology/grapharch#> .
 
 # Family "Turbo", described in https://github.com/legra-ai/.github/blob/main/.grapharch/families.ttl
 <https://github.com/legra-ai/owlrl-turbo> a artgov:Repository ;
     artgov:inFamily <urn:uuid:4277bac9-a20a-47cc-8e96-c749440f122b> .
+
+# grapharch.yml adds the coverage report to the site after the build.
+[] a ga:Project ;
+    ga:publishedSeparately "coverage/" .
