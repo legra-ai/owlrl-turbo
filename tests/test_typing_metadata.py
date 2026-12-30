@@ -47,7 +47,9 @@ def test_runtime_requirement_excludes_releases_without_native_closure_apis():
         for item in requires("owlrl-turbo")
         if Requirement(item).name == "rdflib-turbo"
     )
-    assert requirement.specifier.contains("0.2.72")
+    assert requirement.specifier.contains("0.2.77")
+    # Up to 0.2.76, language tags come back in lower case (ADR 0013).
+    assert not requirement.specifier.contains("0.2.76")
     # Up to 0.2.71, the rules have the bugs of owlrl (ADR 0016).
     assert not requirement.specifier.contains("0.2.71")
     assert not requirement.specifier.contains("0.2.0a19", prereleases=True)

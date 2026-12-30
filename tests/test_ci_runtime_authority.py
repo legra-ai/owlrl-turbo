@@ -6,12 +6,12 @@ from pathlib import Path
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
-PROVIDER = "8aad57923455e5fe0a8e958818b4ad3991c11cc4"
+PROVIDER = "47a05ce1cdaf6610813975e4c7b76881c873dcb6"
 
 
 def test_runtime_floor_requires_the_published_scoped_capture_provider():
     project = tomllib.loads((ROOT / "pyproject.toml").read_text())["project"]
-    assert project["dependencies"] == ["rdflib-turbo>=0.2.72"]
+    assert project["dependencies"] == ["rdflib-turbo>=0.2.77"]
 
 
 def steps(filename, job):
