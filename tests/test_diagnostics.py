@@ -51,6 +51,7 @@ def source(document, kind):
     return Graph().parse(data=document, format="turtle")
 
 
+@pytest.mark.needs_original(reason="compares with owlrl itself")
 @pytest.mark.parametrize("name", CLASSES)
 @pytest.mark.parametrize("kind", ["graph", "dataset", "native"])
 @pytest.mark.parametrize("document", CASES)
@@ -69,6 +70,7 @@ def test_direct_semantics_publishes_exact_diagnostic_rdf_and_messages(name, kind
         assert any(str(namespace) == str(ERR) for _, namespace in actual.namespaces())
 
 
+@pytest.mark.needs_original(reason="compares with owlrl itself")
 @pytest.mark.parametrize("kind", ["graph", "dataset", "native"])
 def test_prior_message_duplicates_list_identity_and_repeated_closure(kind):
     document = PREFIXES + ":x a owl:Nothing ."
@@ -89,6 +91,7 @@ def test_prior_message_duplicates_list_identity_and_repeated_closure(kind):
         assert len(set(ordinary(actual).subjects(RDF.type, ERR.ErrorMessage))) == count * 4
 
 
+@pytest.mark.needs_original(reason="compares with owlrl itself")
 @pytest.mark.parametrize("kind", ["graph", "native"])
 def test_an_invalid_decimal_is_reported_and_the_closure_completes(kind):
     document = PREFIXES + ':x :p "bad"^^xsd:decimal . :x a :A . :A rdfs:subClassOf :B .'
@@ -115,6 +118,7 @@ def test_an_invalid_decimal_is_reported_and_the_closure_completes(kind):
     assert {str(message) for message in result.objects(None, ERR.error)} == set(held)
 
 
+@pytest.mark.needs_original(reason="compares with owlrl itself")
 @pytest.mark.parametrize("inplace", [False, True])
 def test_functional_graph_diagnostics_and_namespace_match_reference(inplace):
     document = PREFIXES + ":x a owl:Nothing ."

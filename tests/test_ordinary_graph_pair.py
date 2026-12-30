@@ -24,6 +24,7 @@ def fixture(source_identifier, target_identifier):
     return owner, source, target, sibling
 
 
+@pytest.mark.needs_original(reason="compares with owlrl itself")
 @pytest.mark.parametrize("mode", ("RDFS_Semantics", "OWLRL_Semantics", "RDFS_OWLRL_Semantics"))
 @pytest.mark.parametrize(
     ("source_identifier", "target_identifier"),
@@ -50,6 +51,7 @@ def test_same_backing_graph_pair_matches_complete_original_scope(
     assert (URIRef("urn:x"), RDF.type, URIRef("urn:C")) not in actual[2]
 
 
+@pytest.mark.needs_original(reason="compares with owlrl itself")
 @pytest.mark.parametrize("mode", ("OWLRL_Semantics", "RDFS_OWLRL_Semantics"))
 def test_pair_cleanup_preserves_destination_only_and_unrelated_physical_rows(mode):
     expected = fixture(URIRef("urn:source"), BNode("destination"))
@@ -71,6 +73,7 @@ def test_pair_cleanup_preserves_destination_only_and_unrelated_physical_rows(mod
     assert destination_only in actual[2]
 
 
+@pytest.mark.needs_original(reason="looks inside the graph class of RDFLib")
 def test_pair_import_never_scans_siblings_or_reinserts_existing_destination(monkeypatch):
     owner, source, target, _sibling = fixture(URIRef("urn:source"), URIRef("urn:target"))
     for index in range(150):
@@ -105,10 +108,11 @@ def test_different_backing_store_is_rejected_before_either_import(monkeypatch):
         pytest.fail("Invalid graph pair was enumerated before validation")
 
     monkeypatch.setattr(Graph, "__iter__", iterate)
-    with pytest.raises(ValueError, match="same backing store"):
+    with pytest.raises(ValueError, match=r"same (backing|native) store"):
         owlrl_turbo.DeductiveClosure(owlrl_turbo.RDFS_Semantics).expand(source, destination=target)
 
 
+@pytest.mark.needs_original(reason="looks inside the graph class of RDFLib")
 @pytest.mark.parametrize("failure_stage", (None, "inference", "writeback"))
 def test_pair_owner_and_change_leases_close_on_every_exit(monkeypatch, failure_stage):
     from owlrl_turbo import _closure

@@ -200,6 +200,7 @@ def test_owlrl_through_the_alias_expands_like_the_reference():
     assert python(code, alias_env())[:2] == (0, "True True True")
 
 
+@pytest.mark.needs_original(reason="the comparison takes RDFLib's own graphs")
 def test_the_golden_ledger_stays_exact_through_import_owlrl():
     # ADR 0014 keeps differential reference graphs ordinary while engine calls
     # pass through `import owlrl`; enabling a second alias changes the subject.

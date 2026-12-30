@@ -25,6 +25,7 @@ def source_graph(multigraph):
     return Graph().parse(data=SCHEMA, format="turtle")
 
 
+@pytest.mark.needs_original(reason="compares with owlrl itself")
 @pytest.mark.parametrize("multigraph", [False, True])
 def test_inplace_writeback_never_materializes_an_intermediate_dataset(monkeypatch, multigraph):
     source = source_graph(multigraph)
@@ -47,6 +48,7 @@ def test_inplace_writeback_never_materializes_an_intermediate_dataset(monkeypatc
         assert set(source.graphs()) == set(expected.graphs())
 
 
+@pytest.mark.needs_original(reason="looks inside the graph class of RDFLib")
 @pytest.mark.parametrize("multigraph", [False, True])
 def test_inplace_never_readds_original_quads(monkeypatch, multigraph):
     source = source_graph(multigraph)
@@ -65,6 +67,7 @@ def test_inplace_never_readds_original_quads(monkeypatch, multigraph):
     assert expand(source, inference="rdfs", inplace=True) is source
 
 
+@pytest.mark.needs_original(reason="looks inside the graph class of RDFLib")
 @pytest.mark.parametrize("multigraph", [False, True])
 def test_inplace_failure_preserves_original_graph(multigraph):
     source = source_graph(multigraph)

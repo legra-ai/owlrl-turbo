@@ -40,6 +40,7 @@ def test_every_fixture_has_one_pinned_golden():
         assert Mode(header["mode"]) is fixture.mode
 
 
+@pytest.mark.needs_original(reason="compares with owlrl itself")
 def test_observed_divergences_equal_the_closed_ledger(report):
     observed = report.observations()
     expected = report.ledger.expected_observations()
@@ -47,6 +48,7 @@ def test_observed_divergences_equal_the_closed_ledger(report):
     assert expected - observed == frozenset(), "ledgered divergence no longer occurs"
 
 
+@pytest.mark.needs_original(reason="compares with owlrl itself")
 def test_readme_reports_current_ledger(report):
     current = readme_section(README.read_text(encoding="utf-8"))
     assert current == report.readme_block(), (

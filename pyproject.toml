@@ -40,6 +40,9 @@ packages = ["src/owlrl_turbo"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+markers = [
+    "needs_original(reason): needs the original RDFLib, OWL-RL or pySHACL, which the start-up aliases replace",
+]
 
 [tool.ruff]
 line-length = 100

@@ -355,6 +355,7 @@ def test_owlrl_turbo_gives_what_owlrl_documents(case):
     assert case.run(owlrl_turbo) == case.right
 
 
+@pytest.mark.needs_original(reason="compares with owlrl itself")
 @each_case
 def test_the_original_still_gives_the_recorded_result(case):
     if version("owlrl") != pinned_owlrl():
@@ -365,8 +366,11 @@ def test_the_original_still_gives_the_recorded_result(case):
 @pytest.mark.parametrize("datatype", ["double", "float"])
 @pytest.mark.parametrize("value", ["INF", "-INF", "+INF", "NaN"])
 def test_non_finite_numbers_that_rdflib_read_from_a_file_are_valid(value, datatype):
-    """RDFLib changes these texts to inf, -inf and nan, which XML Schema doesn't have."""
+    """RDFLib changes these texts to inf, -inf and nan, which XML Schema doesn't have.
+
+    With its start-up alias on, rdflib-turbo keeps them as they are in the file.
+    """
     graph = turtle(f':x :p "{value}"^^xsd:{datatype} .')
-    assert {str(item) for item in graph.objects()} <= {"inf", "-inf", "nan"}
+    assert {str(item) for item in graph.objects()} <= {"inf", "-inf", "nan", value}
     owlrl_turbo.DeductiveClosure(owlrl_turbo.OWLRL_Semantics).expand(graph)
     assert not set(graph.objects(None, ERR.error))

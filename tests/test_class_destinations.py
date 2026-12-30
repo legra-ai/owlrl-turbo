@@ -187,5 +187,5 @@ def test_expand_of_a_dataset_of_rdflib_takes_its_graphs_as_destination(choose, n
 def test_expand_of_a_dataset_of_rdflib_refuses_a_destination_on_another_store():
     data = rdflib.Dataset()
     for destination in (rdflib.Dataset(), rdflib.Graph()):
-        with pytest.raises(ValueError, match="must share the same backing store"):
+        with pytest.raises(ValueError, match=r"must share the same (backing|native) store"):
             expand(data, destination=destination)

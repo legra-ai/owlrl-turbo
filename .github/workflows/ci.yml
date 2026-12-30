@@ -231,6 +231,37 @@ jobs:
           path: dist
       - run: uv run --locked --extra test python scripts/test_minimum_runtime.py
 
+  start-up-aliases:
+    # A new installation has the newest versions and the aliases on. Another project's
+    # release must not stop a release of this one, so `test` does not need this job.
+    needs: [prepare, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      ENVIRONMENT: ${{ github.workspace }}/.newest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.prepare.outputs.revision }}
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          version: "0.13.7"
+          python-version: '3.13.18'
+      - uses: actions/download-artifact@v8
+        with:
+          name: release-packages
+          path: dist
+      - name: Create an environment
+        run: uv venv --python 3.13.18 "$ENVIRONMENT"
+      - name: Install the newest rdflib-turbo, RDFLib and owlrl that the wheel allows
+        run: uv pip install --python "$ENVIRONMENT" --upgrade --refresh "$(echo dist/*-py3-none-any.whl)[test]"
+      - name: Show the versions
+        run: uv pip list --python "$ENVIRONMENT" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Run the tests with the start-up aliases on, as a new installation has them
+        env:
+          TEST_WITH_ALIASES: "1"
+        run: '"$ENVIRONMENT/bin/python" -m pytest -q tests --import-mode=importlib'
+
   test:
     name: test
     needs: [prepare, verify, build, wheels, native-coverage, minimum-runtime]

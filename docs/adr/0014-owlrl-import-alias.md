@@ -80,6 +80,12 @@ observations and the same exact-golden count. The wheel acceptance run installs
 the wheel beside the real owlrl on Linux, macOS and Windows and checks the
 installed `.pth` with the alias on and off.
 
+**The suite also runs as in a new installation.** With `TEST_WITH_ALIASES=1` the
+aliases of all turbo packages are on. A test that compares with an original package,
+or looks inside one, has the marker `needs_original` with its reason, and is left out.
+`tests/test_user_programs.py` runs ordinary programs both ways and compares what they
+print.
+
 ## Consequences
 
 Installing owlrl-turbo changes what `import owlrl` means in that environment,
