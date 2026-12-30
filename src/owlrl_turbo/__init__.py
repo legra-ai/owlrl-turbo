@@ -86,18 +86,6 @@ def expand(
 ) -> Graph: ...
 
 
-@overload
-def expand(
-    graph: Dataset,
-    *,
-    inference: str = "owlrl",
-    inplace: bool = False,
-    destination: str | None = None,
-    axiomatic_triples: bool = False,
-    datatype_axioms: bool = False,
-) -> Dataset: ...
-
-
 def expand(
     graph: Dataset | Graph,
     *,

@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "owlrl-turbo"
-version = "0.2.12"
+version = "0.2.14"
 description = "Native RDFS and OWL-RL inference using the rdflib-turbo runtime"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -46,6 +46,15 @@ line-length = 100
 
 [tool.ruff.lint]
 select = ["E4", "E7", "E9", "F", "I", "RUF"]
+
+[tool.mypy]
+files = ["src", "tests/typing"]
+python_version = "3.11"
+
+[[tool.mypy.overrides]]
+# The compiled engine has no type information.
+module = "rdflib_turbo._native"
+ignore_missing_imports = true
 
 [tool.coverage.run]
 source = ["owlrl_turbo", "owlrl_turbo_alias"]

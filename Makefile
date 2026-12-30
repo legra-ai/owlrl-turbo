@@ -14,6 +14,7 @@ dev:
 check: test
 	uv run --locked --extra test ruff check src tests scripts
 	uv run --locked --extra test ruff format --check src tests scripts
+	uv run --locked --extra test mypy
 
 test:
 	uv run --locked --extra test pytest tests -q --cov=owlrl_turbo --cov=owlrl_turbo_alias --cov-branch --cov-fail-under=100
