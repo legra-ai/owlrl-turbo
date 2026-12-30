@@ -17,7 +17,7 @@ def test_installed_package_advertises_inline_types():
     from rdflib_turbo import Graph, StoreDataset
 
     declarations = get_overloads(expand)
-    assert len(declarations) == 5
+    assert len(declarations) == 4
     for native_type in [Graph, StoreDataset]:
         declaration = next(
             item

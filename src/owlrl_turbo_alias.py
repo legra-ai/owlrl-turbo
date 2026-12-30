@@ -19,11 +19,15 @@ import importlib.util
 import os
 import sys
 
-# Typing-only imports: collections.abc alone would double the hook's start-up cost.
+# Typing-only imports: collections.abc alone would double the hook's start-up cost, and
+# importlib.abc loads dozens of modules before Python 3.14.
 TYPE_CHECKING = False
 if TYPE_CHECKING:
     from collections.abc import Mapping, Sequence
+    from importlib.abc import Loader
     from types import ModuleType
+else:
+    Loader = object
 
 SHARED_SWITCH = "TURBO_ALIAS"
 """Environment variable that turns off the import alias of every turbo package."""
@@ -74,7 +78,7 @@ class TurboAlias:
         return None
 
 
-class AliasLoader:
+class AliasLoader(Loader):
     """Bind the aliased name to the already-imported compatibility module object."""
 
     def __init__(self, target: str) -> None:
