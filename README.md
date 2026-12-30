@@ -322,7 +322,8 @@ The axiom options, diagnostic history and native copy/closure APIs require
 published `rdflib-turbo>=0.2.1`. Distinct ordinary Graph source and destination
 endpoints must share one backing Store; unrelated contexts are not captured.
 As in owlrl, the classes take a name as the destination only for a Dataset; `expand`
-also takes one for an rdflib-turbo `Graph`, as shown below.
+also takes one for an rdflib-turbo `Graph`, as shown below. A Dataset as the destination
+means its default graph.
 CI installs the exact minimum from the public
 registry and tests both RDFLib closure and independent native Graph expansion.
 Candidate-provider testing uses a separate explicit exact-wheel override.

@@ -30,7 +30,15 @@ def _named_destination(graph, destination):
     return destination if isinstance(destination, BNode) else URIRef(destination)
 
 
+def _single_graph(destination):
+    """What a program adds to a dataset is in its default graph, so inferences are too."""
+    if isinstance(destination, RDFLibDataset):
+        return destination.default_graph
+    return destination
+
+
 def _destination(graph, destination):
+    destination = _single_graph(destination)
     if isinstance(graph, (NativeGraph, StoreDataset)):
         graph._inference_scope(destination)
         if isinstance(graph, StoreDataset):

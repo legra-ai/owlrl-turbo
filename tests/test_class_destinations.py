@@ -9,7 +9,11 @@ import sys
 from pathlib import Path
 
 import pytest
+from rdflib import RDF, RDFS, URIRef
+from rdflib_turbo import Dataset
 from test_import_alias import PTH, alias_env
+
+from owlrl_turbo import expand
 
 RDFLIB_HOOK = "import rdflib_turbo_alias; rdflib_turbo_alias.install()\n"
 SETUP = """
@@ -95,3 +99,60 @@ except NotImplementedError as error:
 """
     assert run(code, aliases=True) == ["Convert context-aware graphs to rdflib.Dataset first"]
     assert run(code, aliases=False) == []
+
+
+PAIRS = {
+    "itself": "(data, data)",
+    "its default graph": "(data, data.default_graph)",
+    "another view of the store": "(data, rdflib.Dataset(store=data.store))",
+    "the dataset of the default graph": "(data.default_graph, data)",
+    "the dataset of a named graph": "(data.graph(URIRef('urn:g')), data)",
+}
+
+
+@pytest.mark.parametrize("union", (False, True))
+@pytest.mark.parametrize("pair", PAIRS)
+def test_a_dataset_as_destination_gets_the_inferences_in_its_default_graph(pair, union):
+    code = f"""
+for mode in (owlrl.RDFS_Semantics, owlrl.OWLRL_Semantics, owlrl.RDFS_OWLRL_Semantics):
+    for named in (False, True):
+        data = rdflib.Dataset(default_union={union})
+        filled(data.default_graph)
+        if named:
+            filled(data.graph(URIRef("urn:g"))).add(
+                (URIRef("urn:D"), RDFS.subClassOf, URIRef("urn:E")))
+        source, destination = {PAIRS[pair]}
+        for again in range(2):
+            owlrl.DeductiveClosure(mode).expand(source, destination)
+            print(len(data), len(data.default_graph), len(data.graph(URIRef("urn:g"))))
+        print(data.default_union, sorted(row[:3] for row in data.quads()))
+        assert {{str(graph.identifier) for graph in data.graphs()}} == {{
+            str(data.default_graph.identifier), "urn:g"}}
+"""
+    result = run(code, aliases=True)
+    assert result == run(code, aliases=False)
+    assert len(result) == 18
+
+
+def test_a_dataset_on_another_store_is_refused():
+    code = """
+for source in (rdflib.Dataset(), rdflib.Graph()):
+    target = rdflib.Dataset()
+    try:
+        closure.expand(source, target)
+    except ValueError as error:
+        print("same" in str(error), "store" in str(error), len(target))
+"""
+    assert run(code, aliases=True) == run(code, aliases=False) == ["True True 0"] * 2
+
+
+@pytest.mark.parametrize("inplace", (False, True))
+@pytest.mark.parametrize("whole", (False, True))
+def test_expand_with_a_dataset_as_destination_uses_its_default_graph(whole, inplace):
+    data = Dataset()
+    data.add((URIRef("urn:C"), RDFS.subClassOf, URIRef("urn:D")))
+    data.add((URIRef("urn:x"), RDF.type, URIRef("urn:C")))
+    source = data if whole else data.default_graph
+    result = expand(source, inference="rdfs", inplace=inplace, destination=data)
+    assert len(result.default_graph if whole else result) == 12
+    assert len(data) == len(data.default_graph) == (12 if inplace else 2)
