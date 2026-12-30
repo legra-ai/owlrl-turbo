@@ -271,6 +271,34 @@ wheel. With sibling checkouts, run `make test-rust-coverage`. owlrl-turbo has no
 separate Rust implementation; the shared-runtime result is not a Python coverage
 percentage or a conformance claim.
 
+### A destination for a single graph
+
+The classes raise `ValueError` for a name as the destination of a single graph, as in owlrl.
+Give a `Dataset` as the source, or call `expand` for an rdflib-turbo `Graph`. The inferences
+go to another graph of the same store, so read them there:
+
+```python
+import owlrl_turbo
+from rdflib import RDF, RDFS, URIRef
+from rdflib_turbo import Graph
+
+graph = Graph()
+graph.add((URIRef("urn:C"), RDFS.subClassOf, URIRef("urn:D")))
+graph.add((URIRef("urn:x"), RDF.type, URIRef("urn:C")))
+
+owlrl_turbo.expand(graph, inference="rdfs", destination="urn:out", inplace=True)
+result = Graph(store=graph.store, identifier=URIRef("urn:out"))
+assert (URIRef("urn:x"), RDF.type, URIRef("urn:D")) in result
+assert len(graph) == 2  # unchanged
+```
+
+Without `inplace=True`, `expand` works on a copy and returns it. Use the `store` of that
+copy then: `graph.store` doesn't have the inferences.
+
+| Source | owlrl | owlrl-turbo |
+| --- | --- | --- |
+| RDFLib `ConjunctiveGraph`, which RDFLib has deprecated | Accepts it | Raises `NotImplementedError`: convert it to a `Dataset` first |
+
 ### owlrl class interface (limited compatibility)
 
 ```python
@@ -293,6 +321,8 @@ facade with the standard-RDF/hasKey boundaries described in
 The axiom options, diagnostic history and native copy/closure APIs require
 published `rdflib-turbo>=0.2.1`. Distinct ordinary Graph source and destination
 endpoints must share one backing Store; unrelated contexts are not captured.
+As in owlrl, the classes take a name as the destination only for a Dataset; `expand`
+also takes one for an rdflib-turbo `Graph`, as shown below.
 CI installs the exact minimum from the public
 registry and tests both RDFLib closure and independent native Graph expansion.
 Candidate-provider testing uses a separate explicit exact-wheel override.
