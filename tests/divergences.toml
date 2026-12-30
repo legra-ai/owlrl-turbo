@@ -78,15 +78,14 @@ own axiom table and XML Schema, where it restricts xsd:token."""
 
 [[divergence]]
 kind = "language-tag-case"
-status = "gap"
+status = "converged"
 rule = "rdfs4"
 spec = "https://www.w3.org/TR/rdf11-concepts/#section-Graph-Literal"
-adr = "https://github.com/legra-ai/rdflib-turbo/blob/main/docs/adr/0019-borrow-caller-pinned-read-filters.md"
-fixtures = ["rdfs-language-tags"]
-summary = """Inferred statements about a language-tagged literal carry the native \
-store's lowercase-normalized tag, while the reference retains the input spelling. \
-The input statement keeps its original tag, so the closure holds two literal \
-terms that differ only in tag case."""
+adr = "docs/adr/0013-follow-the-shared-model-migration.md"
+fixtures = []
+summary = """The native store keeps the case of a language tag, so inferred \
+statements have the tag as it was written, like the reference. Earlier \
+versions of rdflib-turbo returned it in lower case."""
 
 [[divergence]]
 kind = "generalized-rdf-exclusion"

@@ -424,10 +424,11 @@ class CorpusReport:
             + " |"
             for entry in remaining
         )
+        remains = "difference remains" if len(remaining) == 1 else "differences remain"
         return (
             f"{README_START}\n{badge}\n\n"
             f"**{self.exact} of {total} reference fixtures match owlrl {pinned_owlrl()} exactly; "
-            f"{len(remaining)} ledgered differences remain.**\n\n"
+            f"{len(remaining)} ledgered {remains}.**\n\n"
             "| Kind | Rule | Status | Fixtures |\n| --- | --- | --- | --- |\n"
             f"{rows}\n{README_END}"
         )
