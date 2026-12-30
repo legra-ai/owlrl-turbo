@@ -20,3 +20,4 @@ def check_the_result_has_the_type_of_the_input(
     assert_type(expand(store_dataset), rdflib_turbo.StoreDataset)
     assert_type(expand(rdflib_graph), rdflib.Graph)
     assert_type(expand(rdflib_dataset, destination="urn:example:output"), rdflib.Dataset)
+    assert_type(expand(rdflib_dataset, destination=rdflib_dataset), rdflib.Dataset)

@@ -17,6 +17,7 @@ from ._closure import (
     _bind_diagnostics,
     _expand,
     _publish_changes,
+    _same_store,
     _single_graph,
     return_closure_class,
 )
@@ -69,7 +70,7 @@ def expand(
     *,
     inference: str = "owlrl",
     inplace: bool = False,
-    destination: str | None = None,
+    destination: str | BNode | Graph | None = None,
     axiomatic_triples: bool = False,
     datatype_axioms: bool = False,
 ) -> RDFLibDataset: ...
@@ -100,9 +101,10 @@ def expand(
 
     Modes are rdfs, owlrl and both. The default leaves the input unchanged.
     destination, when specified, is an IRI naming the inference output graph;
-    native Graph inputs also accept exact blank identifiers and same-store Graph
-    destinations. Ordinary RDFLib Graph inputs cannot select a destination. Native writes commit
-    only after the complete inference operation succeeds.
+    native Graph and all Dataset inputs also accept exact blank identifiers and same-store
+    Graph destinations. A Dataset as the destination means its default graph. Ordinary RDFLib
+    Graph inputs cannot select a destination. Native writes commit only after the complete
+    inference operation succeeds.
     """
     options = {"axiomatic_triples": axiomatic_triples, "datatype_axioms": datatype_axioms}
     if inference not in ("rdfs", "owlrl", "both"):
@@ -127,6 +129,9 @@ def expand(
         raise ValueError("A named inference destination requires a Dataset")
     if multigraph and destination is None:
         destination = "urn:owlrl-turbo:inference"
+    destination = _single_graph(destination)
+    if isinstance(destination, Graph):
+        destination = _same_store(graph, destination).identifier
     native_source = Dataset.from_rdflib(graph)
     if inplace:
         changes = native_source._capture_changes(

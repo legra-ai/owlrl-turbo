@@ -9,7 +9,8 @@ import sys
 from pathlib import Path
 
 import pytest
-from rdflib import RDF, RDFS, URIRef
+import rdflib
+from rdflib import RDF, RDFS, BNode, URIRef
 from rdflib_turbo import Dataset
 from test_import_alias import PTH, alias_env
 
@@ -156,3 +157,35 @@ def test_expand_with_a_dataset_as_destination_uses_its_default_graph(whole, inpl
     result = expand(source, inference="rdfs", inplace=inplace, destination=data)
     assert len(result.default_graph if whole else result) == 12
     assert len(data) == len(data.default_graph) == (12 if inplace else 2)
+
+
+@pytest.mark.parametrize("inplace", (False, True))
+@pytest.mark.parametrize(
+    ("choose", "name"),
+    [
+        (lambda data: data, "urn:x-rdflib:default"),
+        (lambda data: data.default_graph, "urn:x-rdflib:default"),
+        (lambda data: rdflib.Dataset(store=data.store), "urn:x-rdflib:default"),
+        (lambda data: data.graph(URIRef("urn:g")), "urn:g"),
+        (lambda data: data.graph(BNode("g")), "g"),
+    ],
+    ids=["itself", "its default graph", "another view", "a named graph", "a blank name"],
+)
+def test_expand_of_a_dataset_of_rdflib_takes_its_graphs_as_destination(choose, name, inplace):
+    data = rdflib.Dataset()
+    data.default_graph.add((URIRef("urn:C"), RDFS.subClassOf, URIRef("urn:D")))
+    data.default_graph.add((URIRef("urn:x"), RDF.type, URIRef("urn:C")))
+    result = expand(data, inference="rdfs", inplace=inplace, destination=choose(data))
+    assert (result is data) is inplace
+    graphs = {str(graph.identifier): graph for graph in result.graphs() if len(graph)}
+    assert set(graphs) == {"urn:x-rdflib:default", name}
+    assert (URIRef("urn:x"), RDF.type, URIRef("urn:D")) in graphs[name]
+    assert len(graphs["urn:x-rdflib:default"]) == (12 if name.endswith("default") else 2)
+    assert inplace or len(list(data.quads())) == 2
+
+
+def test_expand_of_a_dataset_of_rdflib_refuses_a_destination_on_another_store():
+    data = rdflib.Dataset()
+    for destination in (rdflib.Dataset(), rdflib.Graph()):
+        with pytest.raises(ValueError, match="must share the same backing store"):
+            expand(data, destination=destination)

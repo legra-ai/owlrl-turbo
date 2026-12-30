@@ -100,7 +100,8 @@ RDFLib inputs require one copy into the native runtime. Inplace calls stream onl
 changed rows back; nonmutating calls explicitly export their independent result.
 RDFLib namespaces and blank-node identities are preserved. Named input contexts
 are retained. RDFLib Dataset inference defaults to urn:owlrl-turbo:inference;
-use destination to explicitly name the output graph for Dataset inputs.
+use destination to choose the output graph for Dataset inputs: its name, one of the graphs of
+the Dataset, or the Dataset itself for its default graph.
 
 Native operations release the GIL and hold a dataset lock throughout execution.
 Inference commits only after successful native execution. Errors leave the source
@@ -322,8 +323,10 @@ The axiom options, diagnostic history and native copy/closure APIs require
 published `rdflib-turbo>=0.2.1`. Distinct ordinary Graph source and destination
 endpoints must share one backing Store; unrelated contexts are not captured.
 As in owlrl, the classes take a name as the destination only for a Dataset; `expand`
-also takes one for an rdflib-turbo `Graph`, as shown below. A Dataset as the destination
-means its default graph.
+also takes one for an rdflib-turbo `Graph`: see
+[A destination for a single graph](#a-destination-for-a-single-graph). A Dataset as the
+destination means its default graph, for the classes and for `expand`, with an rdflib-turbo and
+with an RDFLib Dataset.
 CI installs the exact minimum from the public
 registry and tests both RDFLib closure and independent native Graph expansion.
 Candidate-provider testing uses a separate explicit exact-wheel override.
