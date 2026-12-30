@@ -90,18 +90,29 @@ def test_prior_message_duplicates_list_identity_and_repeated_closure(kind):
 
 
 @pytest.mark.parametrize("kind", ["graph", "native"])
-def test_failed_closure_preserves_caller_messages_and_does_not_publish(kind):
-    actual = source(PREFIXES + ':x :p "bad"^^xsd:decimal .', kind)
-    before = ordinary(actual)
+def test_an_invalid_decimal_is_reported_and_the_closure_completes(kind):
+    document = PREFIXES + ':x :p "bad"^^xsd:decimal . :x a :A . :A rdfs:subClassOf :B .'
+    document = "@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .\n" + document
+    # owlrl itself stops here, without a message (ADR 0016).
+    original = owlrl.OWLRL_Semantics(source(document, "graph"), False, False)
+    with pytest.raises(decimal.InvalidOperation):
+        original.closure()
+    actual = source(document, kind)
     semantics = owlrl_turbo.OWLRL_Semantics(actual, False, False)
     held = semantics.error_messages
     held.append("retained")
-    with pytest.raises(decimal.InvalidOperation):
-        semantics.closure()
+    semantics.closure()
     assert semantics.error_messages is held
-    assert held == ["retained"]
-    assert isomorphic(ordinary(actual), before)
-    assert not any(str(namespace) == str(ERR) for _, namespace in actual.namespaces())
+    assert held == [
+        "retained",
+        "Lexical value of the literal 'bad' does not match its datatype "
+        "(http://www.w3.org/2001/XMLSchema#decimal)",
+    ]
+    result = ordinary(actual)
+    entity = Namespace("urn:diagnostic:")
+    assert (entity.x, RDF.type, entity.B) in result
+    # Like owlrl, the closure writes every message in the list, also the caller's.
+    assert {str(message) for message in result.objects(None, ERR.error)} == set(held)
 
 
 @pytest.mark.parametrize("inplace", [False, True])
