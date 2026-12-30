@@ -143,7 +143,7 @@ def test_invalid_graph_and_destination_contracts(kind):
         with pytest.raises(NotImplementedError, match="context-aware"):
             closure.expand(ConjunctiveGraph())
     elif kind == "iri-graph":
-        with pytest.raises(ValueError, match="require a Dataset"):
+        with pytest.raises(ValueError, match="only supported for Dataset"):
             closure.expand(source(), "urn:dest")
     else:
         with pytest.raises(TypeError, match="destination"):

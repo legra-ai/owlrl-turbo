@@ -215,6 +215,10 @@ def test_native_semantics_destination_attributes_and_union_match_reference(kind)
     if kind == "dataset":
         assert graph.default_union is True
     for identifier in [EX.destination, BNode("destination")]:
+        if kind != "dataset":
+            with pytest.raises(ValueError, match="only supported for Dataset"):
+                owlrl_turbo.RDFS_Semantics(graph, False, False, destination=identifier)
+            continue
         semantics = owlrl_turbo.RDFS_Semantics(graph, False, False, destination=identifier)
         assert isinstance(semantics.destination, Graph)
         assert semantics.destination.identifier == identifier

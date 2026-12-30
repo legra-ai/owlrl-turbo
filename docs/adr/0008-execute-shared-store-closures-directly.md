@@ -7,8 +7,12 @@ accept rdflib-turbo Graph and StoreDataset owners. Forward the selected mode,
 per-call axiom flags and caller-owned error history to scoped native inference.
 Graph reads retain their physical scope; Dataset reads use the union and expose
 the reference default_union behavior. Named and blank-node destinations retain
-their exact identity. No legacy Dataset conversion or Python reasoner runs for
-these owners.
+their exact identity. The classes accept such a destination only for a dataset
+and raise owlrl's ValueError for a single graph, because its inferences would go
+to another graph of the store, where the caller does not see them; expand accepts
+one for a native Graph too. A dataset as the destination means its default graph,
+where owlrl puts what it adds. No legacy Dataset conversion or Python reasoner runs
+for these owners.
 
 Consume the owner's read-only last_inference record after success. Do not scan
 error triples or bind diagnostic namespaces again: the runtime stages diagnostic

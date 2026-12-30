@@ -2,9 +2,9 @@
 
 import json
 
-from rdflib import URIRef
+from rdflib import BNode, URIRef
+from rdflib.graph import ConjunctiveGraph, Graph
 from rdflib.graph import Dataset as RDFLibDataset
-from rdflib.graph import Graph
 from rdflib_turbo import Dataset, InferenceOutput, StoreDataset
 from rdflib_turbo import Graph as NativeGraph
 from rdflib_turbo._native import NativeStore
@@ -12,7 +12,33 @@ from rdflib_turbo._operations import _encode
 from rdflib_turbo._reads import _INPUT_TERMS, _TERM_FACTORIES
 
 
+def _named_destination(graph, destination):
+    """Read a name as owlrl does: a dataset takes one, a single graph does not.
+
+    RDFLib also makes an IRI of a literal name. The inferences of a single graph would
+    otherwise go to another graph of its store, where the caller does not see them.
+    """
+    if not isinstance(destination, str) or not isinstance(graph, Graph):
+        return destination
+    if not isinstance(graph, ConjunctiveGraph):
+        raise ValueError(
+            "URIRef or string destinations are only supported for Dataset, "
+            "ConjunctiveGraph, or Oxigraph/DataGraph instances. "
+            'Give a Dataset, or see "A destination for a single graph" '
+            "in the README of owlrl-turbo."
+        )
+    return destination if isinstance(destination, BNode) else URIRef(destination)
+
+
+def _single_graph(destination):
+    """What a program adds to a dataset is in its default graph, so inferences are too."""
+    if isinstance(destination, RDFLibDataset):
+        return destination.default_graph
+    return destination
+
+
 def _destination(graph, destination):
+    destination = _single_graph(destination)
     if isinstance(graph, (NativeGraph, StoreDataset)):
         graph._inference_scope(destination)
         if isinstance(graph, StoreDataset):
@@ -34,8 +60,6 @@ def _destination(graph, destination):
     if destination is None:
         return graph.default_graph if multigraph else graph
     if isinstance(destination, (str, URIRef)):
-        if not multigraph:
-            raise ValueError("IRI destinations require a Dataset")
         # Match RDFLib's identifier normalization and preserve explicit blank
         # nodes without registering an empty destination before inference runs.
         return graph.get_context(destination)
@@ -147,7 +171,7 @@ class _Semantics:
 
     def __init__(self, graph, axioms, daxioms, rdfs=False, destination=None):
         self.graph = graph
-        self.destination = _destination(graph, destination)
+        self.destination = _destination(graph, _named_destination(graph, destination))
         self.axioms = axioms
         self.daxioms = daxioms
         self.rdfs = rdfs

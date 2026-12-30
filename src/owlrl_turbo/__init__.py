@@ -17,6 +17,7 @@ from ._closure import (
     _bind_diagnostics,
     _expand,
     _publish_changes,
+    _single_graph,
     return_closure_class,
 )
 from ._imports import AUTO, JSON, RDFA, RDFXML, TURTLE, interpret_owl_imports
@@ -109,6 +110,7 @@ def expand(
     if isinstance(graph, (NativeGraph, StoreDataset)):
         if isinstance(graph, StoreDataset) and destination is None:
             destination = "urn:owlrl-turbo:inference"
+        destination = _single_graph(destination)
         graph._inference_scope(destination)
         result = graph if inplace else graph.copy()
         target = destination.identifier if isinstance(destination, Graph) else destination
