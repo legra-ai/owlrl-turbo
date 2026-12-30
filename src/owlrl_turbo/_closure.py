@@ -37,6 +37,12 @@ def _single_graph(destination):
     return destination
 
 
+def _same_store(graph, destination):
+    if destination.store is not graph.store:
+        raise ValueError("The source and destination graphs must share the same backing store")
+    return destination
+
+
 def _destination(graph, destination):
     destination = _single_graph(destination)
     if isinstance(graph, (NativeGraph, StoreDataset)):
@@ -65,9 +71,7 @@ def _destination(graph, destination):
         return graph.get_context(destination)
     if not isinstance(destination, Graph):
         raise TypeError("Expected an RDFLib Graph or IRI destination")
-    if destination.store is not graph.store:
-        raise ValueError("The source and destination graphs must share the same backing store")
-    return destination
+    return _same_store(graph, destination)
 
 
 def _bind_diagnostics(graph, messages):
