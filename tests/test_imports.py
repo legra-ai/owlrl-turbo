@@ -12,11 +12,13 @@ from rdflib.namespace import OWL
 import owlrl_turbo
 
 
+@pytest.mark.needs_original(reason="compares with owlrl itself")
 @pytest.mark.parametrize("constant", ["AUTO", "TURTLE", "RDFXML", "JSON", "RDFA"])
 def test_format_constants(constant):
     assert getattr(owlrl_turbo, constant) == getattr(owlrl, constant)
 
 
+@pytest.mark.needs_original(reason="compares with owlrl itself")
 @pytest.mark.parametrize("literal_path", [False, True])
 def test_recursive_imports_match_reference(tmp_path, literal_path):
     leaf = tmp_path / "leaf.ttl"
@@ -35,6 +37,7 @@ def test_recursive_imports_match_reference(tmp_path, literal_path):
     assert len(graphs[1]) == 1
 
 
+@pytest.mark.needs_original(reason="compares with owlrl itself")
 @pytest.mark.parametrize(
     ("iformat", "source", "expected"),
     [
@@ -70,6 +73,7 @@ def test_parser_selection_and_remove_before_parse(monkeypatch, iformat, source, 
     assert observations == [[(stream if source == "-" else source, expected)]] * 2
 
 
+@pytest.mark.needs_original(reason="compares with owlrl itself")
 def test_parse_failure_preserves_exact_error_after_import_removal(monkeypatch):
     error = ValueError("invalid imported input")
     for module in (owlrl, owlrl_turbo):
@@ -87,6 +91,7 @@ def test_parse_failure_preserves_exact_error_after_import_removal(monkeypatch):
         assert len(graph) == 1
 
 
+@pytest.mark.needs_original(reason="compares with owlrl itself")
 def test_unknown_format_error_matches_reference():
     errors = []
     for module in (owlrl, owlrl_turbo):
@@ -151,6 +156,7 @@ def test_cycles_raise_before_repeated_parse(tmp_path, monkeypatch, length):
     assert len(calls) <= length + 1
 
 
+@pytest.mark.needs_original(reason="compares with owlrl itself")
 def test_acyclic_diamond_may_parse_document_more_than_once(tmp_path):
     leaf = tmp_path / "leaf.ttl"
     leaf.write_text("<urn:s> <urn:p> <urn:o> .")
@@ -190,6 +196,7 @@ def test_cycle_hidden_by_duplicate_pending_statement(tmp_path, monkeypatch, reve
         owlrl_turbo.interpret_owl_imports("auto", graph)
 
 
+@pytest.mark.needs_original(reason="compares with owlrl itself")
 def test_uneven_overlapping_diamonds_are_not_cycles(tmp_path):
     edges = {
         "a": ["b", "c"],

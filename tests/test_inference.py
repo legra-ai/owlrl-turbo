@@ -37,6 +37,7 @@ def test_rdflib_graph_and_pyshacl_pipeline():
     assert validate(result, shacl_graph=shapes)[0]
 
 
+@pytest.mark.needs_original(reason="compares with owlrl itself")
 def test_named_inference_destination_preserves_complete_reference_relation():
     dataset = Dataset().parse(
         data="<urn:g> { " + SCHEMA + ' <urn:x> <urn:p> "hello" . }', format="trig"
@@ -74,6 +75,7 @@ def test_malformed_key_does_not_commit_partial_closure():
     assert dataset.serialize() == before
 
 
+@pytest.mark.needs_original(reason="compares with owlrl itself")
 def test_full_rdfs_closure_matches_reference_standard_rdf():
     from owlrl import DeductiveClosure, RDFS_Semantics
 
@@ -125,5 +127,9 @@ def test_invalid_input_contracts():
         expand(object())
     with pytest.raises(NotImplementedError):
         expand(ConjunctiveGraph())
+
+
+@pytest.mark.needs_original(reason="only a graph of RDFLib itself refuses a named destination")
+def test_a_named_destination_of_an_rdflib_graph_is_refused():
     with pytest.raises(ValueError, match="requires a Dataset"):
         expand(Graph(), destination="urn:inference")

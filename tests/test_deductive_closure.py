@@ -20,6 +20,7 @@ def source():
     return graph
 
 
+@pytest.mark.needs_original(reason="compares with owlrl itself")
 @pytest.mark.parametrize("name", ["RDFS_Semantics", "OWLRL_Semantics", "RDFS_OWLRL_Semantics"])
 def test_reference_constructor_mutation_return_and_complete_standard_closure(name):
     expected, actual = source(), source()
@@ -62,7 +63,7 @@ def test_named_dataset_default_and_explicit_destination_context():
 
 def test_destination_graph_requires_same_store_and_keeps_input_untouched_on_error():
     graph, destination = source(), Graph()
-    with pytest.raises(ValueError, match="same backing store"):
+    with pytest.raises(ValueError, match=r"same (backing|native) store"):
         owlrl_turbo.DeductiveClosure(owlrl_turbo.RDFS_Semantics).expand(graph, destination)
     assert len(graph) == 2 and len(destination) == 0
 
@@ -92,6 +93,7 @@ def test_failure_atomicity_on_malformed_list():
     assert set(graph) == before
 
 
+@pytest.mark.needs_original(reason="compares with owlrl itself")
 @pytest.mark.parametrize("name", ["RDFS_Semantics", "OWLRL_Semantics", "RDFS_OWLRL_Semantics"])
 def test_rdfs_constructor_flag_obeys_actual_semantics_class(name):
     expected, actual = source(), source()
@@ -100,6 +102,7 @@ def test_rdfs_constructor_flag_obeys_actual_semantics_class(name):
     assert set(actual) == set(expected)
 
 
+@pytest.mark.needs_original(reason="compares with owlrl itself")
 def test_separate_plain_graph_destination_uses_only_source_rule_premises():
     expected, actual = source(), source()
     expected_dest = Graph(store=expected.store, identifier=EX.destination)
@@ -194,6 +197,7 @@ def test_functional_expand_does_not_copy_native_store_views():
         owlrl_turbo.expand(StoreView())
 
 
+@pytest.mark.needs_original(reason="compares with owlrl itself")
 @pytest.mark.parametrize("destination", [None, URIRef("urn:derived")])
 def test_complete_dataset_closure_contexts_match_reference(destination):
     expected, actual = RDFLibDataset(), RDFLibDataset()
@@ -206,6 +210,7 @@ def test_complete_dataset_closure_contexts_match_reference(destination):
     assert set(actual.quads()) == ordinary
 
 
+@pytest.mark.needs_original(reason="compares with owlrl itself")
 def test_mutated_closure_class_cannot_execute_reference_python_reasoner():
     graph = source()
     closure = owlrl_turbo.DeductiveClosure(owlrl_turbo.OWLRL_Semantics)
@@ -221,6 +226,7 @@ def test_combined_semantics_inherits_both_and_forces_rdfs():
     assert owlrl_turbo.RDFS_OWLRL_Semantics(source(), False, False, rdfs=False).rdfs is True
 
 
+@pytest.mark.needs_original(reason="compares with owlrl itself")
 @pytest.mark.parametrize("multigraph", [False, True])
 def test_class_interface_exports_only_inference_delta(monkeypatch, multigraph):
     graph = RDFLibDataset() if multigraph else source()

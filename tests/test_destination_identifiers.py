@@ -22,6 +22,7 @@ def source(kind):
     return data, destination
 
 
+@pytest.mark.needs_original(reason="compares with owlrl itself")
 @pytest.mark.parametrize("kind", ("blank", "uri", "string", "literal", "graph"))
 def test_destination_constructor_keeps_node_kind_without_registering_an_empty_graph(kind):
     expected, expected_destination = source(kind)
@@ -38,6 +39,7 @@ def test_destination_constructor_keeps_node_kind_without_registering_an_empty_gr
         assert candidate.destination is actual_destination
 
 
+@pytest.mark.needs_original(reason="compares with owlrl itself")
 @pytest.mark.parametrize("kind", ("blank", "uri", "string", "literal", "graph"))
 @pytest.mark.parametrize("mode", ("RDFS_Semantics", "OWLRL_Semantics", "RDFS_OWLRL_Semantics"))
 def test_destination_inference_preserves_every_physical_quad(kind, mode):

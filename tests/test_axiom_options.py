@@ -26,6 +26,7 @@ def ordinary(graph):
     return {triple for triple in graph.triples((None, None, None))}
 
 
+@pytest.mark.needs_original(reason="compares with owlrl itself")
 @pytest.mark.parametrize("name", NAMES)
 @pytest.mark.parametrize(
     "axioms,daxioms", [(False, False), (True, False), (False, True), (True, True)]
@@ -64,6 +65,7 @@ def test_direct_semantics_mutable_flags_are_forwarded(name, axioms, daxioms):
     assert ordinary(actual) == ordinary(expected)
 
 
+@pytest.mark.needs_original(reason="compares with owlrl itself")
 @pytest.mark.parametrize("inference,name", list(zip(["rdfs", "owlrl", "both"], NAMES)))
 @pytest.mark.parametrize("destination", [None, str(EX.output)])
 def test_functional_native_options_preserve_nonmutating_default(inference, name, destination):
@@ -87,6 +89,7 @@ def test_functional_native_options_preserve_nonmutating_default(inference, name,
     assert ordinary(converted) == ordinary(expected)
 
 
+@pytest.mark.needs_original(reason="compares with owlrl itself")
 @pytest.mark.parametrize("name", NAMES)
 @pytest.mark.parametrize(
     "lexical,datatype", [("01", "integer"), ("1.0", "decimal"), ("true", "boolean")]
@@ -122,6 +125,7 @@ def test_mutated_improved_datatypes_option_and_noop_closure_need_no_conversion_s
     assert (EX.x, RDF.type, EX.D) in graph
 
 
+@pytest.mark.needs_original(reason="compares with owlrl itself")
 @pytest.mark.parametrize("name", NAMES)
 @pytest.mark.parametrize("kind", ["graph", "dataset-default", "dataset-named"])
 def test_direct_semantics_resolves_public_destination_during_construction(name, kind):
@@ -144,6 +148,7 @@ def test_direct_semantics_resolves_public_destination_during_construction(name, 
             assert graph.default_union is True
 
 
+@pytest.mark.needs_original(reason="compares with owlrl itself")
 def test_direct_semantics_rejects_foreign_destination_before_execution():
     for engine in (owlrl, owlrl_turbo):
         graph = source("graph")

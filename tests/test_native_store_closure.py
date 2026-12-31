@@ -75,6 +75,7 @@ def test_native_semantics_flags_and_diagnostics_match_reference(
     assert dict(actual.namespaces()) == dict(expected.namespaces())
 
 
+@pytest.mark.needs_original(reason="compares with owlrl itself")
 @pytest.mark.parametrize("kind", KINDS)
 @pytest.mark.parametrize("name", NAMES)
 @pytest.mark.parametrize("identifier", [EX.output, BNode("output")])
@@ -153,6 +154,7 @@ def test_native_none_semantics_and_invalid_custom_class_do_not_copy(kind, monkey
         owlrl_turbo.DeductiveClosure(type("Custom", (owlrl_turbo.OWLRL_Semantics,), {}))
 
 
+@pytest.mark.needs_original(reason="replaces a method of RDFLib's own Graph")
 @pytest.mark.parametrize("kind", KINDS)
 @pytest.mark.parametrize("explicit", [False, True])
 @pytest.mark.parametrize("separate", [False, True])

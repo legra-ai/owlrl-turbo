@@ -91,6 +91,25 @@ def test_the_example_in_the_readme_finds_the_inferences():
     assert run(code, aliases=True) == run(code, aliases=False) == ["6", "6"]
 
 
+def test_expand_takes_a_name_for_a_graph_of_rdflib_only_with_the_aliases():
+    code = """
+import owlrl_turbo
+graph = rdflib.Graph()
+filled(graph)
+try:
+    result = owlrl_turbo.expand(graph, inference="rdfs", destination="urn:x")
+except ValueError as error:
+    print(error)
+else:
+    other = rdflib.Graph(store=result.store, identifier=URIRef("urn:x"))
+    print(len(graph), len(result), len(other))
+"""
+    [refused] = run(code, aliases=False)
+    assert "requires a Dataset" in refused
+    # With them, `rdflib.Graph` makes a graph of rdflib-turbo.
+    assert run(code, aliases=True) == ["2 2 6"]
+
+
 def test_a_conjunctive_graph_is_an_error_as_the_readme_says():
     code = """
 try:
@@ -187,5 +206,5 @@ def test_expand_of_a_dataset_of_rdflib_takes_its_graphs_as_destination(choose, n
 def test_expand_of_a_dataset_of_rdflib_refuses_a_destination_on_another_store():
     data = rdflib.Dataset()
     for destination in (rdflib.Dataset(), rdflib.Graph()):
-        with pytest.raises(ValueError, match="must share the same backing store"):
+        with pytest.raises(ValueError, match=r"must share the same (backing|native) store"):
             expand(data, destination=destination)

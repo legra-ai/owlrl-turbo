@@ -15,6 +15,7 @@ from rdflib.compare import to_canonical_graph
 FIXTURES = Fixture.corpus()
 
 
+@pytest.mark.needs_original(reason="compares with owlrl itself")
 @pytest.mark.parametrize("fixture", FIXTURES, ids=[fixture.name for fixture in FIXTURES])
 def test_installed_owlrl_reproduces_golden(fixture):
     if version("owlrl") != pinned_owlrl():
