@@ -12,16 +12,19 @@ from rdflib_turbo import Dataset
 from owlrl_turbo import expand
 from owlrl_turbo._closure import _publish_changes
 
-SCHEMA = """
-@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+PREFIX = "@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .\n"
+STATEMENTS = """
 <urn:Class> rdfs:subClassOf <urn:Parent> .
 <urn:item> a <urn:Class>; <urn:label> "original literal" .
 """
+SCHEMA = PREFIX + STATEMENTS
 
 
 def source_graph(multigraph):
     if multigraph:
-        return RDFLibDataset().parse(data="<urn:input> { " + SCHEMA + " }", format="trig")
+        # TriG has no prefixes inside a graph, although RDFLib reads them.
+        data = f"{PREFIX}<urn:input> {{ {STATEMENTS} }}"
+        return RDFLibDataset().parse(data=data, format="trig")
     return Graph().parse(data=SCHEMA, format="turtle")
 
 
@@ -67,7 +70,6 @@ def test_inplace_never_readds_original_quads(monkeypatch, multigraph):
     assert expand(source, inference="rdfs", inplace=True) is source
 
 
-@pytest.mark.needs_original(reason="looks inside the graph class of RDFLib")
 @pytest.mark.parametrize("multigraph", [False, True])
 def test_inplace_failure_preserves_original_graph(multigraph):
     source = source_graph(multigraph)
