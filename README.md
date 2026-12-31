@@ -330,3 +330,12 @@ with an RDFLib Dataset.
 CI installs the exact minimum from the public
 registry and tests both RDFLib closure and independent native Graph expansion.
 Candidate-provider testing uses a separate explicit exact-wheel override.
+
+## Shameless plugs
+
+Other open-source tools for RDF that we work on:
+
+- [Triplify](https://ekgf.org/triplify/) turns CSV files, spreadsheets and other data dumps into RDF, without a mapping first.
+- [GraphArch](https://ekgf.org/grapharch/) makes a documentation website or PDF from an ontology, SHACL shapes or a knowledge graph.
+- [graphfmt](https://ekgf.org/graphfmt/) formats graph files so that a small change is a small diff, and converts them to other formats.
+- [inference-engine](https://legra-ai.github.io/inference-engine/) finds what follows from your data with RDFS, OWL 2 RL and your own rules in SPARQL 1.2 RL, and checks it with SHACL 1.2, from the command line, Python or Rust.
