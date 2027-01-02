@@ -69,7 +69,11 @@ def test_coverage_uses_one_verified_current_provider_cohort():
 def test_wheel_jobs_consume_one_linux_built_original_cohort():
     workflow = yaml.safe_load((ROOT / ".github/workflows/ci.yml").read_text())
     build = workflow["jobs"]["build"]
-    assert build["runs-on"] == "ubuntu-latest"
+    assert build["runs-on"] == (
+        "${{ (github.event_name != 'pull_request' || "
+        "github.event.pull_request.head.repo.full_name == github.repository) && "
+        "fromJSON('[\"self-hosted\",\"public-build\"]') || 'ubuntu-latest' }}"
+    )
     producers = [step for step in build["steps"] if "ci_facade.py prepare " in step.get("run", "")]
     assert len(producers) == 1
     assert producers[0]["working-directory"] == "rdflib-turbo"
