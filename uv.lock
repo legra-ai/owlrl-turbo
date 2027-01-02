@@ -957,16 +957,16 @@ wheels = [
 
 [[package]]
 name = "pyshacl-turbo"
-version = "0.10.47"
+version = "0.10.53"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "packaging" },
     { name = "rdflib", extra = ["html"] },
     { name = "rdflib-turbo" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/01/b8/755f03c3c0abeb0990c09b97bed59ddfd406f4bfd62be2adc229a1f30852/pyshacl_turbo-0.10.47.tar.gz", hash = "sha256:b8250443bf748343d0c64fc35a1f4f66c33865d68a1d8564bbf3cf11fa569c35", size = 4091140, upload-time = "2026-12-29T08:44:35.16Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/3d/ed/439507050f6fdd2bf2329842892a82afe0d7271ff9895dcaa1decade66eb/pyshacl_turbo-0.10.53.tar.gz", hash = "sha256:6e2c4c33c976a642fc85be5d93f3380d827d2fdbff08e153f280afd3ecebbbc6", size = 4131702, upload-time = "2026-12-29T22:27:28.882Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/93/3e/cf01cc08a376370c60aa567e1b36b88ce353dad03eeeb2d3ddf406759f37/pyshacl_turbo-0.10.47-py3-none-any.whl", hash = "sha256:c9ffac4e4f4590d808f55f285adfb701f3147ec29e56efb2fc3b21eecbb12a1e", size = 503284, upload-time = "2026-12-29T08:44:33.757Z" },
+    { url = "https://files.pythonhosted.org/packages/3a/47/d9d8344829def35df6683f07087653e7cfbb720590c4f8ba450897810dcc/pyshacl_turbo-0.10.53-py3-none-any.whl", hash = "sha256:a47a47be27537f6bdc6a06e3651727eefc6ef829b8cc988bb68e173da58a2a70", size = 513719, upload-time = "2026-12-29T22:27:27.399Z" },
 ]
 
 [[package]]
