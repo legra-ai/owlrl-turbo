@@ -113,7 +113,7 @@ jobs:
           token: ${{ steps.writer.outputs.token || github.token }}
   build:
     needs: prepare
-    runs-on: ubuntu-latest
+    runs-on: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && fromJSON('["self-hosted","public-build"]') || 'ubuntu-latest' }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -159,7 +159,7 @@ jobs:
 
   verify:
     needs: prepare
-    runs-on: ubuntu-latest
+    runs-on: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && fromJSON('["self-hosted","public-build"]') || 'ubuntu-latest' }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -172,7 +172,7 @@ jobs:
       - run: uv run --locked --extra test mypy
   wheels:
     needs: [prepare, build]
-    runs-on: ${{ matrix.os }}
+    runs-on: ${{ startsWith(matrix.os, 'ubuntu') && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && fromJSON('["self-hosted","public-build"]') || matrix.os }}
     timeout-minutes: 60
     strategy:
       fail-fast: false
@@ -214,7 +214,7 @@ jobs:
           CARGO_TARGET_DIR: ${{ github.workspace }}/provider-target
   minimum-runtime:
     needs: [prepare, build]
-    runs-on: ubuntu-latest
+    runs-on: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && fromJSON('["self-hosted","public-build"]') || 'ubuntu-latest' }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -235,7 +235,7 @@ jobs:
     # A new installation has the newest versions and the aliases on. Another project's
     # release must not stop a release of this one, so `test` does not need this job.
     needs: [prepare, build]
-    runs-on: ubuntu-latest
+    runs-on: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && fromJSON('["self-hosted","public-build"]') || 'ubuntu-latest' }}
     timeout-minutes: 25
     env:
       ENVIRONMENT: ${{ github.workspace }}/.newest
